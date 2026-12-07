@@ -160,11 +160,11 @@ export const LOCAL_SESSIONS: Session[] = [
   // voices, public domain. Bundled in the app. First in the list, so a
   // new alarm wakes to the Lord's Prayer.
   local("local-lords-prayer", "The Lord’s Prayer", "Our Father which art in heaven, hallowed be thy name. Matthew 6:9-13, King James Version.", "words-lords-prayer", 37, "Positive Words", "LibriVox reader"),
-  local("local-psalm-23", "Psalm 23", "The LORD is my shepherd; I shall not want. King James Version.", "words-psalm-23", 63, "Positive Words", "LibriVox reader"),
+  local("local-psalm-23", "Psalm 23", "The LORD is my shepherd; I shall not want. King James Version.", "words-psalm-23", 70, "Positive Words", "LibriVox reader"),
   local("local-new-morning", "New Every Morning", "His compassions fail not. They are new every morning: great is thy faithfulness. Lamentations 3:22-26, King James Version.", "words-new-morning", 28, "Positive Words", "LibriVox reader"),
-  local("local-psalm-121", "Psalm 121", "I will lift up mine eyes unto the hills, from whence cometh my help. King James Version.", "words-psalm-121", 45, "Positive Words", "LibriVox reader"),
-  local("local-beatitudes", "The Beatitudes", "Blessed are the poor in spirit: for theirs is the kingdom of heaven. Matthew 5:3-12, King James Version.", "words-beatitudes", 56, "Positive Words", "LibriVox reader"),
-  local("local-lilies", "Consider the Lilies", "Consider the lilies of the field, how they grow. Take therefore no thought for the morrow. Matthew 6:28-34, King James Version.", "words-lilies", 72, "Positive Words", "LibriVox reader"),
+  local("local-psalm-121", "Psalm 121", "I will lift up mine eyes unto the hills, from whence cometh my help. King James Version.", "words-psalm-121", 42, "Positive Words", "LibriVox reader"),
+  local("local-beatitudes", "The Beatitudes", "Blessed are the poor in spirit: for theirs is the kingdom of heaven. Matthew 5:3-12, King James Version.", "words-beatitudes", 70, "Positive Words", "LibriVox reader"),
+  local("local-lilies", "Consider the Lilies", "Consider the lilies of the field, how they grow. Take therefore no thought for the morrow. Matthew 6:28-34, King James Version.", "words-lilies", 65, "Positive Words", "LibriVox reader"),
   local("local-psalm-of-life", "A Psalm of Life", "Life is real! Life is earnest! Henry Wadsworth Longfellow, 1838.", "words-psalm-of-life", 98, "Positive Words", "LibriVox reader"),
   local("local-invictus", "Invictus", "I am the master of my fate, I am the captain of my soul. William Ernest Henley, 1875.", "words-invictus", 45, "Positive Words", "LibriVox reader"),
   local("local-if", "If—", "If you can keep your head when all about you are losing theirs. Rudyard Kipling, 1910.", "words-if", 102, "Positive Words", "LibriVox reader"),
