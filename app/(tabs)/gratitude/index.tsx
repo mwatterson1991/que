@@ -272,10 +272,9 @@ export default function GratitudeScreen() {
           </Txt>
           <Txt kind="subheadline" tone="secondary" style={styles.gateBody}>
             Write down what you are grateful for each morning and watch your
-            positivity score grow day after day. A free account keeps your
-            entries and your streak safe.
+            positivity score grow day after day.
           </Txt>
-          <Button title="Create a free account" onPress={() => router.push("/auth")} />
+          <Button title="Get started" onPress={() => router.replace("/welcome" as any)} />
         </View>
       </Screen>
     );
@@ -401,21 +400,6 @@ export default function GratitudeScreen() {
                 </View>
               )}
 
-              {/* ── Soft account nudge for guests ── */}
-              {isGuest && savedCount > 0 && (
-                <Pressable
-                  onPress={() => router.push("/auth")}
-                  style={({ pressed }) => [styles.nudge, pressed && { opacity: PRESS_OPACITY }]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Create a free account to keep your entries safe"
-                >
-                  <Txt kind="footnote" tone="secondary">
-                    Your entries live on this phone.{" "}
-                    <Txt kind="footnote" tone="accent">Create a free account</Txt> to keep
-                    them safe.
-                  </Txt>
-                </Pressable>
-              )}
             </View>
           </Animated.ScrollView>
 

@@ -6,13 +6,16 @@
     "marketing": "https://morningque.netlify.app"
   },
   "ios": {
-    "primaryCategory": "HEALTH_AND_FITNESS",
+    "primaryCategory": "LIFESTYLE",
     "secondaryCategory": "PRODUCTIVITY",
-    "bundleId": "com.michaelwatterson.morningque",
-    "minimumOSVersion": "16.0",
-    "requiredDeviceCapabilities": ["arm64"],
-    "supportedInterfaceOrientations": ["portrait"],
-    "supportsTablet": true,
+    "bundleId": "com.michaelwatterson.que",
+    "requiredDeviceCapabilities": [
+      "arm64"
+    ],
+    "supportedInterfaceOrientations": [
+      "portrait"
+    ],
+    "supportsTablet": false,
     "contentRights": {
       "containsThirdPartyContent": false,
       "hasRightsToAllContent": true
@@ -23,23 +26,20 @@
     }
   },
   "android": {
-    "primaryCategory": "HEALTH_AND_FITNESS",
+    "primaryCategory": "LIFESTYLE",
     "contentRating": "everyone",
-    "packageName": "com.michaelwatterson.morningque"
+    "packageName": "com.michaelwatterson.que"
   },
   "pricing": {
-    "model": "freemium",
-    "monthlyPrice": 7.99,
-    "annualPrice": 49.99,
+    "model": "free with one-time unlock",
+    "unlockPrice": 4.99,
     "currency": "USD",
-    "freeTierPrograms": [
-      "General Morning Mindset",
-      "High Performer Daily Activation",
-      "Calm & Centered Start"
-    ]
+    "note": "1.0 ships free while the unlock is built. The $4.99 non-consumable unlock lands once the product exists in App Store Connect."
   },
   "localization": {
     "defaultLanguage": "en-US",
-    "availableLanguages": ["en-US"]
+    "availableLanguages": [
+      "en-US"
+    ]
   }
 }
