@@ -271,12 +271,12 @@ export default function HabitTrackScreen() {
         <View style={styles.gate}>
           <Empty
             title="Small habits, tracked daily."
-            body="Add the habits that matter and tap them off each morning. A free account keeps your streaks safe across devices."
+            body="Add the habits that matter and tap them off each morning."
           />
           <Button
-            title="Create a free account"
-            onPress={() => router.push("/auth")}
-            accessibilityLabel="Create a free account"
+            title="Get started"
+            onPress={() => router.replace("/welcome" as any)}
+            accessibilityLabel="Get started"
           />
         </View>
       </Screen>

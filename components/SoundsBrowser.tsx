@@ -6,7 +6,7 @@ import { Txt, Empty, SearchField } from "@/components/ui";
 import { C, SP } from "@/lib/tokens";
 import { useSessions } from "@/lib/useSupabase";
 import { groupIntoRails, displayTitle, displayDescription, hasAudio, type Rail as RailData } from "@/lib/catalog";
-import { usePremium, isLocked } from "@/lib/premium";
+import { PAYWALL_ENABLED, usePremium, isLocked } from "@/lib/premium";
 import SessionCard from "@/components/SessionCard";
 import ChannelCard from "@/components/ChannelCard";
 import {
@@ -147,18 +147,24 @@ export default function SoundsBrowser({
     [router],
   );
 
-  const rails = useMemo(() => groupIntoRails(sessions), [sessions]);
+  // Only recordings that can actually play are shown: nothing reads
+  // "coming soon" in a shipping build.
+  const playable = useMemo(() => sessions.filter((s) => hasAudio(s)), [sessions]);
+  const rails = useMemo(
+    () => groupIntoRails(playable).filter((rail) => rail.all.length > 0),
+    [playable],
+  );
 
   const searchResults = useMemo(() => {
     if (!query) return [];
     const q = query.toLowerCase();
-    return sessions.filter(
+    return playable.filter(
       (s) =>
         displayTitle(s).toLowerCase().includes(q) ||
         displayDescription(s).toLowerCase().includes(q) ||
         s.category.toLowerCase().includes(q),
     );
-  }, [sessions, query]);
+  }, [playable, query]);
 
   const items = useMemo<ListItem[]>(
     () =>
@@ -184,10 +190,17 @@ export default function SoundsBrowser({
     item.kind === "rail" ? (
       <Rail
         channel={item.rail.channel}
-        items={[
-          ...item.rail.featured.map((session) => ({ kind: "session" as const, session })),
-          { kind: "channel", channel: item.rail.channel, count: item.rail.all.length },
-        ]}
+        items={
+          // With purchases on, a rail is its featured few plus the channel
+          // card (the upsell). With purchases off there is nothing to sell,
+          // so the rail simply holds every recording in the channel.
+          PAYWALL_ENABLED
+            ? [
+                ...item.rail.featured.map((session) => ({ kind: "session" as const, session })),
+                { kind: "channel" as const, channel: item.rail.channel, count: item.rail.all.length },
+              ]
+            : item.rail.all.map((session) => ({ kind: "session" as const, session }))
+        }
         renderItem={renderRailItem}
       />
     ) : (

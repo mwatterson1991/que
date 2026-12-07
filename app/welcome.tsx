@@ -90,13 +90,6 @@ export default function WelcomeScreen() {
           disabled={entering}
           accessibilityLabel="Enter Morning Que"
         />
-        <Button
-          title="Have an account? Log in"
-          tone="plain"
-          onPress={() => router.push("/auth")}
-          accessibilityLabel="Log in to an existing account"
-          style={styles.login}
-        />
       </View>
     </Screen>
   );
@@ -114,8 +107,5 @@ const styles = StyleSheet.create({
   },
   headline: {
     marginBottom: SP.xxl,
-  },
-  login: {
-    marginTop: SP.xs,
   },
 });

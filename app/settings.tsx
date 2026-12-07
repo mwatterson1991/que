@@ -10,7 +10,7 @@ import { SP } from "@/lib/tokens";
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const { profile } = useProfile();
   const { prefs, update: updatePrefs } = usePreferences();
   const [notifications, setNotifications] = useState(true);
@@ -34,9 +34,6 @@ export default function SettingsScreen() {
   };
 
   const displayName = profile?.first_name || user?.email?.split("@")[0] || "User";
-  const displayEmail = user?.email
-    ? user.email.slice(0, 3) + "***@" + user.email.split("@")[1]
-    : "";
   const ambientLabel =
     AMBIENT_SOUNDS.find((s) => s.id === (prefs?.ambient_sound as AmbientSoundId))?.label ?? "Silence";
 
@@ -57,26 +54,12 @@ export default function SettingsScreen() {
       ]
     );
 
-  const confirmSignOut = () =>
-    Alert.alert("Sign Out", "Are you sure?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Sign Out",
-        style: "destructive",
-        onPress: async () => {
-          await signOut();
-          router.replace("/welcome" as any);
-        },
-      },
-    ]);
-
   return (
     <Screen>
       <Stack.Screen options={{ title: "Settings" }} />
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.scroll}>
-        <Section header="Account">
+        <Section header="You">
           <Row icon="person" title="Profile" value={displayName} onPress={() => router.push("/edit-profile" as any)} />
-          <Row icon="mail" title="Email" value={displayEmail} onPress={() => router.push("/edit-email" as any)} />
         </Section>
 
         <Section header="Preferences">
@@ -126,10 +109,6 @@ export default function SettingsScreen() {
             title="Privacy Policy"
             onPress={() => Linking.openURL("https://mwatterson1991.github.io/morningque-site/privacy.html")}
           />
-        </Section>
-
-        <Section>
-          <Row title="Sign Out" destructive accessory="none" onPress={confirmSignOut} />
         </Section>
 
         <Txt kind="footnote" tone="tertiary" style={styles.version}>

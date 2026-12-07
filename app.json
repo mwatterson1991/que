@@ -2,13 +2,13 @@
   "expo": {
     "name": "Morning Que",
     "slug": "mantra-alarm",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "mantraalarm",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.michaelwatterson.que",
       "buildNumber": "1",
       "config": {
@@ -60,7 +60,9 @@
           "color": "#FF9F0A",
           "defaultChannel": "alarms",
           "enableBackgroundRemoteNotifications": true,
-          "sounds": ["./assets/audio/alarm-chime.wav"]
+          "sounds": [
+            "./assets/audio/alarm-chime.wav"
+          ]
         }
       ],
       "expo-asset",

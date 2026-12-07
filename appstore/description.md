@@ -1,75 +1,30 @@
-# App Store Description — Morning Que
+# App Store Description: Morning Que
 
-> Category: Health & Fitness (primary) / Productivity (secondary)
-> Character limit: 4,000
+> Paste the text between the rules into App Store Connect.
+> Category: Lifestyle (primary) / Productivity (secondary)
+> Limit: 4,000 characters. No em or en dashes.
 
 ---
 
-Your morning sets everything. Morning Que makes sure it counts.
+Wake up to the Word, not a siren.
 
-Most alarm clocks attack you awake. You flinch, you snooze, you start the day already behind. Morning Que does the opposite — it meets you in the moment right after waking, when your mind is still open and unguarded, and fills that window with something worth hearing.
+Morning Que is an alarm clock that starts your day with something worth hearing. Pick a Scripture reading, a real nature recording or a gentle tone, and that is what greets you when you wake.
 
-That half-asleep, half-awake state isn't wasted time. Neuroscience calls it the theta state — a brief window where the brain is measurably more receptive to new ideas, suggestions, and reframing. Hypnotherapists have used this window for decades. Morning Que puts it in your pocket.
+WHAT YOU CAN WAKE TO
 
-HOW IT WORKS
+• Scripture: readings from the King James Bible, from the Psalms to Elijah and the still small voice
+• Naturescapes: real field recordings of a glacier river in Iceland, a Baltic shore, a jungle night in Mexico and more
+• Frequencies: slow tones that ease you up out of sleep
+• Stoicism: Marcus Aurelius, Seneca and Epictetus, read aloud
 
-1. Set your alarm like any other clock app
-2. When the alarm fires, Morning Que plays a short guided audio session — calm, focused, and built around what you're personally working on
-3. You wake up with direction instead of dread
+A REAL ALARM
 
-Each session layers a professional voice guide over ambient sound — gentle rain, ocean waves, morning birds, binaural theta tones, or silence if you prefer. You choose the background that feels right, and it stays consistent across every session.
+On iOS 26 and later, Morning Que sets a true system alarm. It rings through Silent mode and Focus and gives you Stop and Snooze right on the lock screen. Open the app and your reading or sound begins.
 
-PROGRAMS BUILT FOR REAL GOALS
+On earlier versions of iOS the alarm arrives as a short series of chimes, so keep your ringer on.
 
-Morning Que isn't generic motivation. Every program targets something specific:
+CARRY IT THROUGH THE DAY
 
-Focus & Productivity
-- Deep Focus & Flow State
-- Stop Wasting Time on Social Media
-- Beat Procrastination
+A simple gratitude log and habit tracker help a good morning turn into a good day.
 
-Health & Habits
-- Stop Eating Sugary Sweets
-- Quit Vaping / Nicotine
-- Quit Smoking
-- Reduce Alcohol / Support Sobriety
-- Build a Consistent Exercise Habit
-
-Mental & Emotional
-- Reduce Anxiety
-- Reduce Social Anxiety
-- Build Confidence
-- Improve Sleep Quality
-
-Spiritual & Purpose-Driven
-- Morning Prayer
-- AA / Recovery Mantra
-- Gratitude & Abundance Mindset
-
-General (included free)
-- General Morning Mindset
-- High Performer Daily Activation
-- Calm & Centered Start
-
-BEYOND HYPNOTHERAPY
-
-- Naturescapes — real field recordings: dawn birdsong, a mountain river, ocean waves on a Chilean shore, rain on leaves, night crickets
-- Frequencies — binaural theta, alpha, and delta tones
-- Horoscope — a hopeful daily reading to start your day
-- Positive Words — morning affirmations, scripture-inspired grace, and stoic wisdom
-
-BUILD THE MORNING, TRACK THE LIFE
-
-- Gratitude log — write seven things each morning and watch your positivity score climb
-- Habit tracker — tap off your morning habits, keep the streak
-- A positivity graph that only goes up
-
-Everything is free. No account required to wake up better — sign up only if you want your gratitude, habits, and progress saved.
-
-YOUR MORNING IS THE LEVER
-
-The first five minutes after waking are the most impressionable minutes of your day. Most people fill them with notifications, anxiety, or nothing at all. Morning Que fills them with purpose — quietly, consistently, and on your terms.
-
-No jarring alarms. No snooze spiral. Just a calm, focused start that compounds over time.
-
-Set it tonight. Feel it tomorrow.
+No ads. No account. Just a better way to wake up.
