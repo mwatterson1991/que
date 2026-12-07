@@ -30,8 +30,6 @@ const PROMISE: Record<string, string> = {
   "Positive Words": "A different reading every morning.",
   Stoicism: "Marcus Aurelius, Seneca and Epictetus, read aloud at dawn.",
   Frequencies: "Every tone, tuned to how you want to wake.",
-  Hypnotherapy: "Every guided session, narrated by Brian.",
-  Horoscope: "A fresh reading for your sign every morning.",
 };
 
 const FALLBACK_PROMISE = "New recordings every month.";

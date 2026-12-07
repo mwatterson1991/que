@@ -292,21 +292,16 @@ export function useActivity() {
 // ─── Sessions (public content library) ───────────────────
 type Session = Database["public"]["Tables"]["sessions"]["Row"];
 
+// The catalog is the bundled and public-domain recordings only. The
+// database sessions were synthetic-voice hypnotherapy and are no longer
+// offered, so nothing is fetched.
 export function useSessions() {
-  const [sessions, setSessions] = useState<Session[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [sessions, setSessions] = useState<Session[]>(LOCAL_SESSIONS);
+  const [loading] = useState(false);
 
   const fetch = useCallback(async () => {
-    const { data } = await supabase
-      .from("sessions")
-      .select("*")
-      .order("plays", { ascending: false });
-    // Bundled naturescapes are part of the catalog even offline
-    setSessions([...(data ?? []), ...LOCAL_SESSIONS]);
-    setLoading(false);
+    setSessions(LOCAL_SESSIONS);
   }, []);
-
-  useEffect(() => { fetch(); }, [fetch]);
 
   return { sessions, loading, refresh: fetch };
 }

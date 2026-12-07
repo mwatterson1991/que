@@ -156,6 +156,11 @@ const stream = (
 const IA = (item: string, file: string) => `https://archive.org/download/${item}/${file}`;
 
 export const LOCAL_SESSIONS: Session[] = [
+  // Positive Words: King James Version readings by LibriVox volunteers.
+  // First in the list, so a new alarm wakes to scripture.
+  stream("local-words-kings", "The Still Small Voice", "1 Kings 19. Elijah in the cave: not in the wind, not in the earthquake, not in the fire. King James Version.", IA("bible_kjv_11_1king_0909_librivox", "1kings_19_kjv_64kb.mp3"), 263, "Positive Words", "Joy Chan"),
+  stream("local-words-prodigal", "The Prodigal Son", "Luke 15 and 16. The lost sheep, the lost coin, and the son who came home. King James Version.", IA("bible_kjv_nt_03_luke_0812_librivox", "luke_15-16_kjv_64kb.mp3"), 654, "Positive Words", "LibriVox reader", "premium"),
+
   // Naturescapes — five real field recordings. Three are free; the
   // other two are part of the channel.
   local("local-crickets", "Jungle Night, Mexico", "Crickets and warm night air in the Sian Ka’an reserve", "ambient-crickets", 150),
@@ -169,14 +174,6 @@ export const LOCAL_SESSIONS: Session[] = [
   local("local-theta", "Theta · 6 Hz", "The drowsy edge of sleep. Drift back down, or meditate deeply.", "theta-binaural", 120, "Frequencies", "Binaural tone"),
   local("local-freq-delta", "Delta · 2 Hz", "The slowest rhythm the brain keeps. Wind all the way down.", "freq-delta", 120, "Frequencies", "Binaural tone"),
 
-  // Positive Words — the Lord's Prayer is a database session (see
-  // FEATURED); these two are bundled. Affirmations are in the channel.
-  local("local-words-stoic", "Marcus Aurelius & Seneca", "Meditations and On the Shortness of Life, read at dawn", "words-stoic", 41, "Stoicism", "Lily"),
-  local("local-words-grace", "Scripture for the Morning", "Psalms and Paul, read slowly for the day ahead", "words-grace", 37, "Positive Words", "Lily"),
-  local("local-words-affirm", "Morning Affirmations", "Kind, powerful words to begin again", "words-affirm", 39, "Positive Words", "Lily", "premium"),
-  stream("local-words-kings", "The Still Small Voice", "1 Kings 19. Elijah in the cave: not in the wind, not in the earthquake, not in the fire. King James Version.", IA("bible_kjv_11_1king_0909_librivox", "1kings_19_kjv_64kb.mp3"), 263, "Positive Words", "Joy Chan"),
-  stream("local-words-prodigal", "The Prodigal Son", "Luke 15 and 16. The lost sheep, the lost coin, and the son who came home. King James Version.", IA("bible_kjv_nt_03_luke_0812_librivox", "luke_15-16_kjv_64kb.mp3"), 654, "Positive Words", "LibriVox reader", "premium"),
-
   // Stoicism. Marcus Aurelius in George Long's translation, read by
   // LibriVox volunteers. Book Two and Book Five both open with the
   // morning, which is why they lead the shelf.
@@ -184,11 +181,6 @@ export const LOCAL_SESSIONS: Session[] = [
   stream("local-stoic-med-5", "Meditations, Book Five", "In the morning when thou risest unwillingly, let this thought be present: I am rising to the work of a human being.", IA("meditations_0708_librivox", "meditations_05_marcusaurelius_64kb.mp3"), 1957, "Stoicism", "Cicorée"),
   stream("local-stoic-enchiridion", "The Enchiridion", "Epictetus, complete. Some things are within our power, while others are not.", IA("enchiridion_librivox", "enchiridion-01-epictetus_64kb.mp3"), 3086, "Stoicism", "D. E. Wittkower", "premium"),
 
-  // Horoscope — channel only. These stay in the catalog so existing
-  // alarms and search still resolve, but the shelf shows one card.
-  local("local-horo-star", "Morning Star Reading", "A hopeful read on the day the sky is offering you", "horo-star", 38, "Horoscope", "Lily", "premium"),
-  local("local-horo-cosmic", "Cosmic Check-In", "A steady, unhurried alignment for the day ahead", "horo-cosmic", 35, "Horoscope", "Lily", "premium"),
-  local("local-horo-moon", "Moon & Momentum", "What you start this morning gathers force today", "horo-moon", 32, "Horoscope", "Lily", "premium"),
 ];
 
 // ─── Presentation overrides ────────────────────────────────
@@ -234,12 +226,10 @@ const HYPNOTHERAPY_CATEGORIES = new Set([
 ]);
 
 export const CHANNEL_ORDER = [
-  "Naturescapes",
   "Positive Words",
+  "Naturescapes",
   "Stoicism",
   "Frequencies",
-  "Hypnotherapy",
-  "Horoscope",
 ];
 
 // Database sessions that belong to a different channel than their
@@ -263,21 +253,11 @@ export function channelFor(session: Pick<Session, "id" | "category"> & { title?:
 // card rather than shown on the shelf.
 const FEATURED: Record<string, string[]> = {
   Naturescapes: ["local-ocean-waves", "local-crickets", "local-river"],
-  "Positive Words": ["morning prayer (lord's prayer)", "local-words-kings", "local-words-grace"],
-  // The synthetic voice reading (local-words-stoic) stays in the catalog
-  // for alarms that already use it, but the shelf leads with real readers.
+  "Positive Words": ["local-words-kings", "local-words-prodigal"],
   Stoicism: ["local-stoic-med-2", "local-stoic-med-5"],
   // Theta stays in the catalog for existing alarms but is off the shelf:
   // its card was indistinguishable from Alpha's.
   Frequencies: ["local-freq-alpha", "local-freq-delta"],
-  // Pruned to four clearly different sessions.
-  Hypnotherapy: [
-    "quit vaping / nicotine",
-    "reduce anxiety",
-    "improve sleep quality",
-    "deep focus & flow state",
-  ],
-  Horoscope: [],
 };
 
 // The database category is the key; this is the name on the shelf.

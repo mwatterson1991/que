@@ -28,8 +28,8 @@ const STEPS = [
   },
   {
     kicker: "THE UPGRADE",
-    headline: "Wake to horoscopes, hypnotherapy, and pure nature.",
-    body: "Daily readings, deep-voice hypnotherapy sessions, binaural frequencies, and real field-recorded naturescapes.",
+    headline: "Wake to scripture, wisdom, and pure nature.",
+    body: "The Bible read aloud, Stoic classics, binaural frequencies, and real field-recorded naturescapes.",
   },
 ];
 

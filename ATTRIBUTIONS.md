@@ -14,5 +14,6 @@ require attribution, but sources are documented here for diligence.
 | Night Crickets (`ambient-crickets.m4a`) | "Crickets, Evening" by Nicholas A. Judy, The Designer's Choice UCS Collection | https://archive.org/details/Designers-Choice-Collection-Ambiences | CC0 1.0 |
 | Theta Binaural (`ambient-theta.wav`) | Synthesized in-repo (`scripts/generate-ambient-audio.js`) | — | Original work |
 
-Voice sessions are generated in-house via ElevenLabs TTS under a
-commercial plan; scripts are original works in `content/scripts/`.
+Spoken readings (Bible, Marcus Aurelius, Epictetus) are LibriVox
+recordings by volunteer readers, public domain, streamed from the
+Internet Archive. The app ships no synthetic voices.

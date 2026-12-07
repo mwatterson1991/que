@@ -16,7 +16,7 @@ const FADE_DURATION_MS = 30_000; // 30-second fade from silence to full volume
 const FADE_STEP_MS = 500; // update volume every 500ms
 const FADE_STEPS = FADE_DURATION_MS / FADE_STEP_MS;
 const PRELOAD_TIMEOUT_MS = 10_000; // give up preloading after 10s
-const DEFAULT_FALLBACK_KEY = "morning-confidence"; // bundled asset used when primary fails
+const DEFAULT_FALLBACK_KEY = "ambient-dawn-birds"; // bundled asset used when primary fails
 
 // ─── State ─────────────────────────────────────────────────
 let alarmPlayer: AudioPlayer | null = null;
