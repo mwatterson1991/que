@@ -1,0 +1,22 @@
+# One-shot: cut the wake-up readings on GitHub's runner (archive.org is
+# reachable there) and commit them to this branch.
+name: Make wake-up clips
+on:
+  push:
+    branches: [claude/scripture-recordings]
+    paths: [scripts/make-clips.sh]
+permissions:
+  contents: write
+jobs:
+  clips:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: scripts/make-clips.sh
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add assets/audio/words-*.m4a
+          git commit -m "Add nine LibriVox wake-up readings (public domain)"
+          git push
