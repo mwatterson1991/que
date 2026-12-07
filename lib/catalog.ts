@@ -156,8 +156,20 @@ const stream = (
 const IA = (item: string, file: string) => `https://archive.org/download/${item}/${file}`;
 
 export const LOCAL_SESSIONS: Session[] = [
-  // Positive Words: King James Version readings by LibriVox volunteers.
-  // First in the list, so a new alarm wakes to scripture.
+  // Positive Words: short wake-up readings by LibriVox volunteers, real
+  // voices, public domain. Bundled in the app. First in the list, so a
+  // new alarm wakes to the Lord's Prayer.
+  local("local-lords-prayer", "The Lord’s Prayer", "Our Father which art in heaven, hallowed be thy name. Matthew 6:9-13, King James Version.", "words-lords-prayer", 37, "Positive Words", "LibriVox reader"),
+  local("local-psalm-23", "Psalm 23", "The LORD is my shepherd; I shall not want. King James Version.", "words-psalm-23", 70, "Positive Words", "LibriVox reader"),
+  local("local-new-morning", "New Every Morning", "His compassions fail not. They are new every morning: great is thy faithfulness. Lamentations 3:22-26, King James Version.", "words-new-morning", 28, "Positive Words", "LibriVox reader"),
+  local("local-psalm-121", "Psalm 121", "I will lift up mine eyes unto the hills, from whence cometh my help. King James Version.", "words-psalm-121", 42, "Positive Words", "LibriVox reader"),
+  local("local-beatitudes", "The Beatitudes", "Blessed are the poor in spirit: for theirs is the kingdom of heaven. Matthew 5:3-12, King James Version.", "words-beatitudes", 70, "Positive Words", "LibriVox reader"),
+  local("local-lilies", "Consider the Lilies", "Consider the lilies of the field, how they grow. Take therefore no thought for the morrow. Matthew 6:28-34, King James Version.", "words-lilies", 65, "Positive Words", "LibriVox reader"),
+  local("local-psalm-of-life", "A Psalm of Life", "Life is real! Life is earnest! Henry Wadsworth Longfellow, 1838.", "words-psalm-of-life", 98, "Positive Words", "LibriVox reader"),
+  local("local-invictus", "Invictus", "I am the master of my fate, I am the captain of my soul. William Ernest Henley, 1875.", "words-invictus", 45, "Positive Words", "LibriVox reader"),
+  local("local-if", "If—", "If you can keep your head when all about you are losing theirs. Rudyard Kipling, 1910.", "words-if", 102, "Positive Words", "LibriVox reader"),
+
+  // Longer King James readings, streamed.
   stream("local-words-kings", "The Still Small Voice", "1 Kings 19. Elijah in the cave: not in the wind, not in the earthquake, not in the fire. King James Version.", IA("bible_kjv_11_1king_0909_librivox", "1kings_19_kjv_64kb.mp3"), 263, "Positive Words", "Joy Chan"),
   stream("local-words-prodigal", "The Prodigal Son", "Luke 15 and 16. The lost sheep, the lost coin, and the son who came home. King James Version.", IA("bible_kjv_nt_03_luke_0812_librivox", "luke_15-16_kjv_64kb.mp3"), 654, "Positive Words", "LibriVox reader", "premium"),
 
@@ -253,7 +265,7 @@ export function channelFor(session: Pick<Session, "id" | "category"> & { title?:
 // card rather than shown on the shelf.
 const FEATURED: Record<string, string[]> = {
   Naturescapes: ["local-ocean-waves", "local-crickets", "local-river"],
-  "Positive Words": ["local-words-kings", "local-words-prodigal"],
+  "Positive Words": ["local-lords-prayer", "local-psalm-23", "local-new-morning", "local-psalm-121", "local-beatitudes", "local-lilies", "local-psalm-of-life", "local-invictus", "local-if"],
   Stoicism: ["local-stoic-med-2", "local-stoic-med-5"],
   // Theta stays in the catalog for existing alarms but is off the shelf:
   // its card was indistinguishable from Alpha's.

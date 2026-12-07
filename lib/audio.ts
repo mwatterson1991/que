@@ -20,6 +20,19 @@ export const BUNDLED_ASSETS: Record<string, any> = {
   // Frequencies
   "freq-alpha": require("../assets/audio/freq-alpha.m4a"),
   "freq-delta": require("../assets/audio/freq-delta.m4a"),
+
+  // Wake-up readings: LibriVox volunteers, public domain, cut to one
+  // passage each (scripts/make-clips.sh). Bundled so an alarm never
+  // waits on the network.
+  "words-lords-prayer": require("../assets/audio/words-lords-prayer.m4a"),
+  "words-beatitudes": require("../assets/audio/words-beatitudes.m4a"),
+  "words-psalm-23": require("../assets/audio/words-psalm-23.m4a"),
+  "words-psalm-121": require("../assets/audio/words-psalm-121.m4a"),
+  "words-new-morning": require("../assets/audio/words-new-morning.m4a"),
+  "words-lilies": require("../assets/audio/words-lilies.m4a"),
+  "words-invictus": require("../assets/audio/words-invictus.m4a"),
+  "words-if": require("../assets/audio/words-if.m4a"),
+  "words-psalm-of-life": require("../assets/audio/words-psalm-of-life.m4a"),
 };
 
 // ─── Playback status (legacy AVPlaybackStatus-style shape) ──
