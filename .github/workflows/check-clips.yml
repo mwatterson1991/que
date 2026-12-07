@@ -1,0 +1,23 @@
+# One-shot: transcribe each wake-up clip so its first and last words can
+# be checked against the text. Read-only.
+name: Check wake-up clips
+on:
+  push:
+    branches: [claude/scripture-recordings]
+    paths: [.github/workflows/check-clips.yml]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q faster-whisper
+      - run: |
+          python - <<'PY'
+          import glob
+          from faster_whisper import WhisperModel
+          m = WhisperModel("base.en", compute_type="int8")
+          for f in sorted(glob.glob("assets/audio/words-*.m4a")):
+              segs, _ = m.transcribe(f)
+              t = " ".join(s.text.strip() for s in segs)
+              print(f"== {f}\n{t}\n")
+          PY
