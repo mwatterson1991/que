@@ -1,5 +1,5 @@
-# One-shot: transcribe each wake-up clip so its first and last words can
-# be checked against the text. Read-only.
+# One-shot: word timings around the cut points of the source readings,
+# so each clip starts and ends on the right verse. Read-only.
 name: Check wake-up clips
 on:
   push:
@@ -9,16 +9,23 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q faster-whisper
       - run: |
           python - <<'PY'
-          import glob, subprocess, numpy as np
+          import subprocess, numpy as np, urllib.request
           from faster_whisper import WhisperModel
           m = WhisperModel("base.en", compute_type="int8")
-          for f in sorted(glob.glob("assets/audio/words-*.m4a")):
-              raw = subprocess.run(["ffmpeg","-v","error","-i",f,"-f","f32le","-ac","1","-ar","16000","-"], capture_output=True, check=True).stdout
-              segs, _ = m.transcribe(np.frombuffer(raw, np.float32))
-              t = " ".join(s.text.strip() for s in segs)
-              print(f"== {f}\n{t}\n")
+          jobs = [
+            ("matthew_kjv_mp_librivox","matthew_05_kjv.mp3",10,100),
+            ("matthew_kjv_mp_librivox","matthew_06_kjv.mp3",270,375),
+            ("bible_kjv_19_psalms_1207_librivox","psalms_42_kjv.mp3",30,125),
+            ("bible_kjv_19_psalms_1207_librivox","psalms_07_kjv.mp3",440,530),
+          ]
+          for item, f, a, b in jobs:
+              urllib.request.urlretrieve(f"https://archive.org/download/{item}/{f}", f)
+              raw = subprocess.run(["ffmpeg","-v","error","-ss",str(a),"-to",str(b),"-i",f,"-f","f32le","-ac","1","-ar","16000","-"], capture_output=True, check=True).stdout
+              segs, _ = m.transcribe(np.frombuffer(raw, np.float32), word_timestamps=True)
+              print(f"== {f}")
+              for s in segs:
+                  print(" ".join(f"{w.word.strip()}@{a+w.start:.2f}-{a+w.end:.2f}" for w in s.words))
           PY
