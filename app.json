@@ -74,7 +74,8 @@
           "imageWidth": 160
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      "./plugins/withPodDeploymentTarget"
     ],
     "experiments": {
       "typedRoutes": true
