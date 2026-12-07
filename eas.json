@@ -23,7 +23,7 @@
       "autoIncrement": true,
       "ios": {
         "simulator": false,
-        "image": "latest"
+        "image": "sdk-56"
       },
       "channel": "production"
     },
@@ -32,7 +32,7 @@
       "distribution": "internal",
       "ios": {
         "simulator": false,
-        "image": "latest"
+        "image": "sdk-56"
       },
       "channel": "development"
     }
