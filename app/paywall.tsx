@@ -57,8 +57,6 @@ const PROMISE: Record<string, string> = {
   Naturescapes: "A new recording every morning from a different place across the world.",
   "Positive Words": "A different reading every morning.",
   Frequencies: "Every tone, tuned to how you want to wake.",
-  Hypnotherapy: "Every guided session, narrated by Brian.",
-  Horoscope: "A fresh reading for your sign every morning.",
 };
 const PROMISE_FALLBACK = "Every station, every recording, every morning.";
 
@@ -75,8 +73,6 @@ const STATION_PROMISE: Record<string, string> = {
   "Positive Words": "A different reading every morning.",
   Stoicism: "Marcus Aurelius, Seneca and Epictetus, read aloud at dawn.",
   Frequencies: "Every tone, tuned to how you want to wake.",
-  Hypnotherapy: "Every guided session, narrated by Brian.",
-  Horoscope: "A fresh reading for your sign every morning.",
 };
 const STATION_PROMISE_FALLBACK = "New recordings every month.";
 

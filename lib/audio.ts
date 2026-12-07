@@ -7,19 +7,9 @@ import {
 } from "expo-audio";
 
 // ─── Bundled audio assets ───────────────────────────────
-// Maps audio_asset keys (from the sessions table) to local require() sources.
+// Maps audio_asset keys to local require() sources. Only real recordings
+// and tones ship: no synthetic voices.
 export const BUNDLED_ASSETS: Record<string, any> = {
-  "deep-sleep": require("../assets/audio/deep-sleep.aiff"),
-  "morning-confidence": require("../assets/audio/tts_2026-05-20T10-06-22-531Z.mp3"),
-  "quit-vaping": require("../assets/audio/quit-vaping.aiff"),
-  "stop-scrolling": require("../assets/audio/stop-scrolling.aiff"),
-  "overeating-reset": require("../assets/audio/overeating-reset.aiff"),
-  "circadian-reset": require("../assets/audio/circadian-reset.aiff"),
-  "improve-focus": require("../assets/audio/improve-focus.aiff"),
-  "gratitude-flood": require("../assets/audio/gratitude-flood.aiff"),
-  "worry-dissolve": require("../assets/audio/worry-dissolve.aiff"),
-  "panic-relief": require("../assets/audio/panic-relief.aiff"),
-  "self-worth": require("../assets/audio/self-worth.aiff"),
   "theta-binaural": require("../assets/audio/ambient-theta.wav"),
   // Naturescape soundscapes (also used by the ambient layer)
   "ambient-dawn-birds": require("../assets/audio/ambient-dawn-birds.m4a"),
@@ -30,13 +20,6 @@ export const BUNDLED_ASSETS: Record<string, any> = {
   // Frequencies
   "freq-alpha": require("../assets/audio/freq-alpha.m4a"),
   "freq-delta": require("../assets/audio/freq-delta.m4a"),
-  // Horoscope + Positive Words (placeholder voice — regenerate via ElevenLabs)
-  "horo-star": require("../assets/audio/horo-star.m4a"),
-  "horo-cosmic": require("../assets/audio/horo-cosmic.m4a"),
-  "horo-moon": require("../assets/audio/horo-moon.m4a"),
-  "words-affirm": require("../assets/audio/words-affirm.m4a"),
-  "words-grace": require("../assets/audio/words-grace.m4a"),
-  "words-stoic": require("../assets/audio/words-stoic.m4a"),
 };
 
 // ─── Playback status (legacy AVPlaybackStatus-style shape) ──

@@ -272,7 +272,11 @@ export default function PlayerScreen() {
   const { prefs } = usePreferences();
   const { unlocked } = usePremium();
 
-  const session = sessions.find((s) => s.id === id) ?? null;
+  // A ringing alarm whose recording is no longer in the catalog still
+  // wakes you, to birdsong.
+  const session =
+    sessions.find((s) => s.id === id) ??
+    (isAlarmMode ? sessions.find((s) => s.id === "local-dawn-birds") ?? null : null);
 
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
