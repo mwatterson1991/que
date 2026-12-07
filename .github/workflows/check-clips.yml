@@ -13,11 +13,12 @@ jobs:
       - run: pip install -q faster-whisper
       - run: |
           python - <<'PY'
-          import glob
+          import glob, subprocess, numpy as np
           from faster_whisper import WhisperModel
           m = WhisperModel("base.en", compute_type="int8")
           for f in sorted(glob.glob("assets/audio/words-*.m4a")):
-              segs, _ = m.transcribe(f)
+              raw = subprocess.run(["ffmpeg","-v","error","-i",f,"-f","f32le","-ac","1","-ar","16000","-"], capture_output=True, check=True).stdout
+              segs, _ = m.transcribe(np.frombuffer(raw, np.float32))
               t = " ".join(s.text.strip() for s in segs)
               print(f"== {f}\n{t}\n")
           PY
