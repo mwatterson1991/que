@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions } from "react-native";
-import Svg, { Path } from "react-native-svg";
 import Animated, {
   Easing,
   runOnJS,
-  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -15,97 +13,105 @@ import { C } from "@/lib/tokens";
 import { feel } from "@/lib/feel";
 
 /**
- * QueIntro — the Q draws itself in.
+ * QueIntro — the Q lights up from within.
  *
- * The first thing on a cold launch: black, then one line traces the ring
- * of the Q, the tail shoots out of it, and the whole mark lifts and
- * dissolves into the app. About a second, once per launch, never on a
- * tab switch or a return from the background.
+ * The first thing on a cold launch: black, then a soft sunrise glow
+ * blooms and the Q appears inside it, filled with a luminous gradient
+ * (rose, coral, amber, sky blue). The colors sweep once, settle into the
+ * white brand Q, and the whole mark lifts and dissolves into the app.
+ * About 1.6 seconds, once per launch.
+ *
+ * The gradient comes from an image made in ChatGPT, masked to the app
+ * icon's Q (see assets/intro).
  */
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
+const GRAD_A = require("../assets/intro/q-grad-a.png");
+const GRAD_B = require("../assets/intro/q-grad-b.png");
+const WHITE = require("../assets/intro/q-white.png");
+const GLOW = require("../assets/intro/q-glow.png");
 
-// Geometry in a 200 x 200 box. The ring is a full arc from the top,
-// clockwise; the tail leaves the ring at the lower right.
-const CX = 100;
-const CY = 100;
-const R = 60;
-const STROKE = 9;
-const RING = `M${CX},${CY - R} A${R},${R} 0 1,1 ${CX - 0.01},${CY - R}`;
-const RING_LEN = 2 * Math.PI * R;
-const TAIL_FROM = { x: 124, y: 124 };
-const TAIL_TO = { x: 168, y: 168 };
-const TAIL = `M${TAIL_FROM.x},${TAIL_FROM.y} L${TAIL_TO.x},${TAIL_TO.y}`;
-const TAIL_LEN = Math.hypot(TAIL_TO.x - TAIL_FROM.x, TAIL_TO.y - TAIL_FROM.y);
+// Timeline, in ms.
+const GLOW_IN = 500;
+const Q_AT = 100;
+const Q_IN = 420;
+const SWEEP_AT = 480;
+const SWEEP_MS = 400;
+const WHITE_AT = 880;
+const WHITE_MS = 320;
+const GLOW_OUT_AT = 950;
+const GLOW_OUT_MS = 400;
+const EXIT_AT = 1300;
+const EXIT_MS = 300;
 
-// Timing, in ms.
-const RING_MS = 460;
-const TAIL_AT = 380;
-const TAIL_MS = 130;
-const HOLD_MS = 90;
-const OUT_MS = 240;
+const out = Easing.out(Easing.cubic);
+const inOut = Easing.inOut(Easing.quad);
 
 let shownThisLaunch = false;
 
 export default function QueIntro() {
   const [done, setDone] = useState(shownThisLaunch);
   const { width } = useWindowDimensions();
-  const size = Math.min(width * 0.34, 150);
+  const size = Math.min(width * 0.4, 180);
 
-  const ring = useSharedValue(RING_LEN);
-  const tail = useSharedValue(TAIL_LEN);
-  const fade = useSharedValue(1);
-  const lift = useSharedValue(1);
+  const glow = useSharedValue(0);
+  const glowScale = useSharedValue(0.65);
+  const qIn = useSharedValue(0);
+  const qScale = useSharedValue(0.88);
+  const sweep = useSharedValue(0);
+  const white = useSharedValue(0);
+  const exit = useSharedValue(0);
 
   useEffect(() => {
     if (shownThisLaunch) return;
     shownThisLaunch = true;
 
-    ring.value = withTiming(0, { duration: RING_MS, easing: Easing.out(Easing.cubic) });
-    tail.value = withDelay(TAIL_AT, withTiming(0, { duration: TAIL_MS, easing: Easing.out(Easing.quad) }));
+    glow.value = withSequence(
+      withTiming(0.9, { duration: GLOW_IN, easing: out }),
+      withDelay(GLOW_OUT_AT - GLOW_IN, withTiming(0, { duration: GLOW_OUT_MS, easing: inOut })),
+    );
+    glowScale.value = withTiming(1.05, { duration: 700, easing: out });
 
-    const outAt = TAIL_AT + TAIL_MS + HOLD_MS;
-    lift.value = withDelay(outAt, withTiming(1.08, { duration: OUT_MS, easing: Easing.inOut(Easing.quad) }));
-    fade.value = withSequence(
-      withDelay(outAt, withTiming(0, { duration: OUT_MS, easing: Easing.out(Easing.quad) }, (finished) => {
+    qIn.value = withDelay(Q_AT, withTiming(1, { duration: Q_IN, easing: out }));
+    qScale.value = withDelay(Q_AT, withTiming(1, { duration: 550, easing: out }));
+    sweep.value = withDelay(SWEEP_AT, withTiming(1, { duration: SWEEP_MS, easing: inOut }));
+    white.value = withDelay(WHITE_AT, withTiming(1, { duration: WHITE_MS, easing: inOut }));
+    exit.value = withDelay(
+      EXIT_AT,
+      withTiming(1, { duration: EXIT_MS, easing: inOut }, (finished) => {
         if (finished) runOnJS(setDone)(true);
-      }))
+      }),
     );
 
-    const tick = setTimeout(() => feel.tick(), TAIL_AT + TAIL_MS);
+    const tick = setTimeout(() => feel.tick(), WHITE_AT + WHITE_MS);
     return () => clearTimeout(tick);
-  }, [ring, tail, fade, lift]);
+  }, [glow, glowScale, qIn, qScale, sweep, white, exit]);
 
-  const ringProps = useAnimatedProps(() => ({ strokeDashoffset: ring.value }));
-  const tailProps = useAnimatedProps(() => ({ strokeDashoffset: tail.value }));
-  const overlay = useAnimatedStyle(() => ({ opacity: fade.value }));
-  const mark = useAnimatedStyle(() => ({ transform: [{ scale: lift.value }] }));
+  const overlay = useAnimatedStyle(() => ({ opacity: 1 - exit.value }));
+  const lift = useAnimatedStyle(() => ({
+    transform: [{ scale: (1 + 0.06 * exit.value) * qScale.value }],
+  }));
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: glow.value,
+    transform: [{ scale: glowScale.value * (1 + 0.06 * exit.value) }],
+  }));
+  const aStyle = useAnimatedStyle(() => ({ opacity: qIn.value * (1 - white.value) }));
+  const bStyle = useAnimatedStyle(() => ({ opacity: sweep.value * (1 - white.value) }));
+  const wStyle = useAnimatedStyle(() => ({ opacity: white.value }));
 
   if (done) return null;
 
+  const glowSize = size * 1.5;
+
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.overlay, overlay]} pointerEvents="none">
-      <Animated.View style={mark}>
-        <Svg width={size} height={size} viewBox="0 0 200 200">
-          <AnimatedPath
-            d={RING}
-            stroke={C.label}
-            strokeWidth={STROKE}
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray={`${RING_LEN} ${RING_LEN}`}
-            animatedProps={ringProps}
-          />
-          <AnimatedPath
-            d={TAIL}
-            stroke={C.label}
-            strokeWidth={STROKE}
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray={`${TAIL_LEN} ${TAIL_LEN}`}
-            animatedProps={tailProps}
-          />
-        </Svg>
+      <Animated.Image
+        source={GLOW}
+        style={[{ position: "absolute", width: glowSize, height: glowSize }, glowStyle]}
+      />
+      <Animated.View style={[{ width: size, height: size }, lift]}>
+        <Animated.Image source={GRAD_A} style={[styles.layer, aStyle]} />
+        <Animated.Image source={GRAD_B} style={[styles.layer, bStyle]} />
+        <Animated.Image source={WHITE} style={[styles.layer, wStyle]} />
       </Animated.View>
     </Animated.View>
   );
@@ -118,5 +124,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     zIndex: 1000,
     elevation: 1000,
+  },
+  layer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: "100%",
   },
 });
