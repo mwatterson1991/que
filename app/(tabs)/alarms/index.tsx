@@ -311,7 +311,7 @@ export default function AlarmsScreen() {
         await update(id, { enabled: false });
         Alert.alert(
           "Alarm not armed",
-          "The phone refused to set this alarm. Open Settings, then Alarm Diagnostics, to see why.",
+          "Que isn\u2019t allowed to ring. Turn on Alarms and Notifications for Morning Que in the iPhone Settings app, then switch this alarm on.",
         );
       }
     } else {

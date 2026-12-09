@@ -147,7 +147,7 @@ export default function AlarmConfigScreen() {
           await update(created.data.id, { enabled: false });
           Alert.alert(
             "Alarm not armed",
-            "The phone refused to set this alarm. Open Settings, then Alarm Diagnostics, to see why.",
+            "Que isn\u2019t allowed to ring. Turn on Alarms and Notifications for Morning Que in the iPhone Settings app, then switch this alarm on.",
           );
           router.back();
           return;
