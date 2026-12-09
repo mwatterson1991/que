@@ -212,7 +212,19 @@ export async function scheduleAlarm(alarm: SchedulableAlarm): Promise<string | n
   }
 
   // 2. Notifications, always: the backup that also covers older iOS and Android.
+  // iOS accepts a schedule even when notifications are off, then never
+  // shows it, so the backup only counts as armed when it is allowed.
   let armed = 0;
+  let notifAllowed = false;
+  try {
+    let { status } = await Notifications.getPermissionsAsync();
+    if (status === "undetermined") {
+      ({ status } = await Notifications.requestPermissionsAsync({
+        ios: { allowAlert: true, allowSound: true, allowBadge: false, allowProvisional: false },
+      }));
+    }
+    notifAllowed = status === "granted";
+  } catch {}
   try {
     for (let k = 0; k < BURST; k++) {
       await Notifications.scheduleNotificationAsync({
@@ -231,14 +243,14 @@ export async function scheduleAlarm(alarm: SchedulableAlarm): Promise<string | n
       });
       armed++;
     }
-    report.notifications = `${armed} armed`;
+    report.notifications = notifAllowed ? `${armed} armed` : `${armed} scheduled, but notifications are off`;
   } catch (err) {
     report.notifications = `${armed} armed, then error: ${String((err as any)?.message ?? err)}`;
     console.error("[alarmScheduler] Notification scheduling failed:", err);
   }
 
   await writeReport(report);
-  const ok = report.native === "armed" || armed > 0;
+  const ok = report.native === "armed" || (notifAllowed && armed > 0);
   if (ok) await rememberScheduled(alarm.id, alarm.mantra_id, hour, minute);
   console.log(`[alarmScheduler] ${title} ${hour}:${String(minute).padStart(2, "0")} native=${report.native} notifications=${report.notifications}`);
   return ok ? alarm.id : null;

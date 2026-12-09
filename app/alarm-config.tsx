@@ -135,10 +135,24 @@ export default function AlarmConfigScreen() {
         mantra_id: sessionId,
         next_fire_at: fire.toISOString(),
         repeat_days: [],
-        enabled: false,
+        enabled: true,
       });
       // The haptic chosen while this was "new" now belongs to the real id.
-      if (created?.data) await adoptNewAlarmHaptic(created.data.id);
+      if (created?.data) {
+        await adoptNewAlarmHaptic(created.data.id);
+        // A saved alarm is armed at once. If the phone refuses, the switch
+        // shows off rather than looking on with nothing behind it.
+        const armed = await scheduleAlarm(created.data);
+        if (!armed) {
+          await update(created.data.id, { enabled: false });
+          Alert.alert(
+            "Alarm not armed",
+            "Que isn\u2019t allowed to ring. Turn on Alarms and Notifications for Morning Que in the iPhone Settings app, then switch this alarm on.",
+          );
+          router.back();
+          return;
+        }
+      }
     }
     Haptics?.notificationAsync?.(Haptics.NotificationFeedbackType?.Success);
     await leaveAfterSave();
