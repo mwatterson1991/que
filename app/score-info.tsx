@@ -77,7 +77,7 @@ export default function ScoreInfoScreen() {
         contentContainerStyle={[styles.scroll, { paddingBottom: Math.max(insets.bottom, SP.lg) + SP.xxl }]}
         showsVerticalScrollIndicator={false}
       >
-        <Txt kind="largeTitle">Your score</Txt>
+        <Txt kind="largeTitle">Morning points</Txt>
         <Txt kind="body" tone="secondary" style={styles.lead}>
           One number for how your mornings are going. It climbs when you show up and eases back when
           you don't.
@@ -107,7 +107,7 @@ export default function ScoreInfoScreen() {
           After {capWord} quiet days in a row the score stops falling and waits for you.
         </Txt>
         <Txt kind="footnote" tone="secondary" style={styles.note}>
-          Nothing counts against you before your first entry.
+          It never goes below zero, and nothing counts before your first entry.
         </Txt>
       </ScrollView>
     </Screen>

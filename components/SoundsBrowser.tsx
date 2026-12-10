@@ -1,21 +1,15 @@
 import { useMemo, useState, useCallback, ReactNode } from "react";
 import { useRouter } from "expo-router";
-import { View, FlatList, StyleSheet, ActivityIndicator } from "react-native";
+import { View, StyleSheet, ActivityIndicator } from "react-native";
 import Animated, { type ScrollHandlerProcessed } from "react-native-reanimated";
 import { Txt, Empty, SearchField } from "@/components/ui";
 import { C, SP } from "@/lib/tokens";
 import { useSessions } from "@/lib/useSupabase";
 import { groupIntoRails, displayTitle, displayDescription, hasAudio, type Rail as RailData } from "@/lib/catalog";
-import { PAYWALL_ENABLED, usePremium, isLocked } from "@/lib/premium";
+import { usePremium, isLocked } from "@/lib/premium";
 import SessionCard from "@/components/SessionCard";
 import ChannelCard from "@/components/ChannelCard";
-import {
-  CARD_W,
-  RAIL_EDGE,
-  RAIL_GAP,
-  RAIL_TAIL,
-  SNAP_INTERVAL,
-} from "@/components/cardLayout";
+import { RAIL_EDGE, RAIL_GAP } from "@/components/cardLayout";
 import type { Session } from "@/lib/types";
 
 // One browser, two jobs: the Sounds tab (tap → player) and the alarm
@@ -46,6 +40,8 @@ type ListItem =
   | { kind: "result"; session: Session };
 
 // ─── One channel shelf ─────────────────────────────────────
+// A heading and a two-column grid. Every card is whole on screen; a
+// sideways carousel cropped the next card at the edge and read as broken.
 
 function Rail({
   channel,
@@ -61,35 +57,13 @@ function Rail({
       <Txt kind="title2" style={styles.railLabel} maxFontSizeMultiplier={1.3}>
         {channel}
       </Txt>
-      <FlatList
-        data={items}
-        horizontal
-        keyExtractor={(item) =>
-          item.kind === "channel" ? `ch:${item.channel}` : item.session.id
-        }
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.railContent}
-        // One swipe = one card. The interval is card + gap, and
-        // the leading gutter matches the first card's offset so
-        // every snap lands flush against the left edge.
-        snapToInterval={SNAP_INTERVAL}
-        snapToAlignment="start"
-        decelerationRate="fast"
-        disableIntervalMomentum
-        // Every card carries a photograph, so keep the mounted window
-        // tight — about two cards either side of the one in view.
-        initialNumToRender={3}
-        maxToRenderPerBatch={3}
-        windowSize={5}
-        getItemLayout={(_, index) => ({
-          length: CARD_W,
-          // Offsets are measured from content start, so the
-          // leading gutter counts toward the first card.
-          offset: RAIL_EDGE + SNAP_INTERVAL * index,
-          index,
-        })}
-        renderItem={({ item }) => <>{renderItem(item)}</>}
-      />
+      <View style={styles.grid}>
+        {items.map((item) => (
+          <View key={item.kind === "channel" ? `ch:${item.channel}` : item.session.id}>
+            {renderItem(item)}
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -180,6 +154,7 @@ export default function SoundsBrowser({
     ) : (
       <SessionCard
         session={item.session}
+        variant="grid"
         selected={selectedId !== undefined ? item.session.id === selectedId : undefined}
         locked={isLocked(item.session, unlocked)}
         onPress={handlePress}
@@ -194,12 +169,7 @@ export default function SoundsBrowser({
           // With purchases on, a rail is its featured few plus the channel
           // card (the upsell). With purchases off there is nothing to sell,
           // so the rail simply holds every recording in the channel.
-          PAYWALL_ENABLED
-            ? [
-                ...item.rail.featured.map((session) => ({ kind: "session" as const, session })),
-                { kind: "channel" as const, channel: item.rail.channel, count: item.rail.all.length },
-              ]
-            : item.rail.all.map((session) => ({ kind: "session" as const, session }))
+          item.rail.all.map((session) => ({ kind: "session" as const, session }))
         }
         renderItem={renderRailItem}
       />
@@ -269,10 +239,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: SP.screen,
     marginBottom: SP.md,
   },
-  railContent: {
-    paddingLeft: RAIL_EDGE,
-    paddingRight: RAIL_TAIL,
-    gap: RAIL_GAP,
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: RAIL_EDGE,
+    columnGap: RAIL_GAP,
+    rowGap: RAIL_GAP,
   },
 
   // Search results

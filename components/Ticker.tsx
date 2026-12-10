@@ -41,7 +41,6 @@ import { Txt, Icon } from "@/components/ui";
 import { C, R, SP, T, PRESS_OPACITY } from "@/lib/tokens";
 import {
   buildTickerSeries,
-  MISS_PENALTY,
   TICKER_RANGES,
   type TickerRange,
 } from "@/lib/positivity";
@@ -180,7 +179,7 @@ export function Ticker({
   /** The (i) beside the label — opens the "how points work" sheet. */
   onInfo?: () => void;
 }) {
-  const [range, setRange] = useState<TickerRange>("1D");
+  const [range, setRange] = useState<TickerRange>("1W");
   const { width } = useWindowDimensions();
 
   // The ticker sits on the black ground, inset by the layout margin.
@@ -319,7 +318,7 @@ export function Ticker({
       {/* The label, and the (i) that explains where the points come from. */}
       <View style={styles.labelRow}>
         <Txt kind="footnote" tone="secondary" maxFontSizeMultiplier={1.3}>
-          YOUR SCORE
+          MORNING POINTS
         </Txt>
         {onInfo ? (
           <Pressable
@@ -370,33 +369,7 @@ export function Ticker({
               strokeWidth="1"
             />
           ))}
-          {[0.25, 0.5, 0.75].map((f) => (
-            <Line
-              key={`v${f}`}
-              x1={padX + (W - padX * 2) * f}
-              y1={0}
-              x2={padX + (W - padX * 2) * f}
-              y2={H}
-              stroke={C.separator}
-              strokeWidth="1"
-            />
-          ))}
-
           <AnimatedPath animatedProps={fillProps} fill="url(#tickFill)" stroke="none" />
-
-          {/* Previous close — zero when you're living near it, otherwise
-              where this window opened. Above it you're building, below
-              it you're drifting. Dotted, the way Stocks draws it. */}
-          <Line
-            x1={padX}
-            y1={geom.baseY}
-            x2={W - padX}
-            y2={geom.baseY}
-            stroke={C.labelTertiary}
-            strokeWidth="1"
-            strokeLinecap="round"
-            strokeDasharray="1 4"
-          />
 
           <AnimatedPath
             animatedProps={lineProps}
@@ -457,18 +430,12 @@ export function Ticker({
         })}
       </View>
 
-      <Txt kind="caption1" tone="tertiary" maxFontSizeMultiplier={1.3}>
-        {geom.zeroInView
-          ? "Above the dotted line you're building, below it you're drifting."
-          : `Dotted line is where the ${series.periodLabel} opened.`}
-        {" "}{lifetimeScore} points all-time.
+      {/* One plain line: what today has earned, or how to earn. */}
+      <Txt kind="footnote" tone="secondary" style={styles.hint} maxFontSizeMultiplier={1.3}>
+        {series.todayPts > 0
+          ? `+${series.todayPts} points today.`
+          : "Wake to a reading, tick a habit or write a gratitude to earn points today."}
       </Txt>
-
-      {range === "1D" && series.todayPts === 0 && (
-        <Txt kind="caption1" tone="secondary" style={styles.hint} maxFontSizeMultiplier={1.3}>
-          Nothing logged yet today — a day with nothing costs {Math.abs(MISS_PENALTY)} points.
-        </Txt>
-      )}
     </View>
   );
 }

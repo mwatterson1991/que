@@ -134,6 +134,8 @@ export default function TabsLayout() {
         tabBarActiveTintColor: C.accent,
         tabBarInactiveTintColor: C.labelTertiary,
         sceneStyle: { backgroundColor: C.bg },
+        // A quick cross-fade between tabs instead of a hard cut.
+        animation: "fade",
       }}
     >
       {TAB.map((t) => (

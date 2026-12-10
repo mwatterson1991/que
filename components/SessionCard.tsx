@@ -11,6 +11,8 @@ import {
   CARD_H,
   WIDE_W,
   WIDE_H,
+  GRID_W,
+  GRID_H,
   RAIL_GAP,
   GLASS_PAD,
   Glass,
@@ -101,14 +103,15 @@ function SessionCard({
   onPress,
 }: {
   session: Session;
-  variant?: "rail" | "wide";
+  variant?: "rail" | "wide" | "grid";
   selected?: boolean;
   locked?: boolean;
   onPress: (session: Session) => void;
 }) {
   const wide = variant === "wide";
-  const width = wide ? WIDE_W : CARD_W;
-  const height = wide ? WIDE_H : CARD_H;
+  const grid = variant === "grid";
+  const width = wide ? WIDE_W : grid ? GRID_W : CARD_W;
+  const height = wide ? WIDE_H : grid ? GRID_H : CARD_H;
   const title = displayTitle(session);
   const description = displayDescription(session);
   const playable = hasAudio(session);
@@ -149,12 +152,13 @@ function SessionCard({
             </View>
           ) : null}
 
-          <View style={styles.caption}>
+          <View style={[styles.caption, grid && styles.captionGrid]}>
             <Txt kind="headline" numberOfLines={wide ? 1 : 2} maxFontSizeMultiplier={1.25}>
               {title}
             </Txt>
-            <Txt kind="footnote" tone="secondary" numberOfLines={wide ? 1 : 2} maxFontSizeMultiplier={1.25}>
-              {playable ? description : `Coming soon · ${description}`}
+            {/* Half-width cards carry the length, not the long line. */}
+            <Txt kind="footnote" tone="secondary" numberOfLines={wide || grid ? 1 : 2} maxFontSizeMultiplier={1.25}>
+              {grid ? duration : playable ? description : `Coming soon · ${description}`}
             </Txt>
           </View>
         </View>
@@ -204,6 +208,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     padding: SP.lg,
     gap: 2,
+  },
+  captionGrid: {
+    padding: SP.md,
   },
   // A translucent disc over the artwork. Status (moon) sits top left;
   // state (tick, lock) sits top right.

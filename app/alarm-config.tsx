@@ -2,23 +2,17 @@ import { useCallback, useEffect, useState } from "react";
 import { View, Pressable, ScrollView, StyleSheet, Image, Alert } from "react-native";
 import { Stack, useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { Feather } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useAlarms, useSessions, useHabits } from "@/lib/useSupabase";
+import { useAlarms, useSessions } from "@/lib/useSupabase";
 import { rollForward, scheduleAlarm, cancelAlarm } from "@/lib/alarmScheduler";
 import { artworkFor } from "@/lib/catalog";
 import { consumePickedSound } from "@/lib/soundPicker";
 import { adoptNewAlarmHaptic, getAlarmHaptic, patternById } from "@/lib/haptics";
 import { WheelColumn, WheelHighlight, HOURS, MINUTES, MERIDIEM } from "@/components/TimeWheel";
-import { Row, Screen, Section, Txt } from "@/components/ui";
+import { Button, Row, Screen, Section, Txt } from "@/components/ui";
 import { C, R, SP, PRESS_OPACITY } from "@/lib/tokens";
 
 let Haptics: any = null;
 try { Haptics = require("expo-haptics"); } catch {}
-
-// Setting an alarm is the moment habits make sense — you've just decided what
-// tomorrow morning looks like. But it's a nudge, not a nag: it appears only for
-// someone with zero habits, and only ever once.
-const HABIT_PROMPT_KEY = "habit_prompt_shown_v1";
 
 const COL_W = 64;
 const COLON_W = 16;
@@ -62,7 +56,6 @@ export default function AlarmConfigScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { alarms, add, update, remove } = useAlarms();
   const { sessions } = useSessions();
-  const { habits, loading: habitsLoading } = useHabits();
 
   const existing = alarms.find((a) => a.id === id);
   const isNew = !existing;
@@ -158,25 +151,9 @@ export default function AlarmConfigScreen() {
     await leaveAfterSave();
   };
 
-  // Leaving the screen after a save — with one optional detour.
+  // After a save the sheet simply closes: no detours, no prompts.
   const leaveAfterSave = async () => {
-    // Anyone already tracking habits knows the loop; don't explain it again.
-    // While habits are still loading we can't tell, so we stay silent.
-    if (habitsLoading || habits.length > 0) { router.back(); return; }
-    if (await AsyncStorage.getItem(HABIT_PROMPT_KEY)) { router.back(); return; }
-    // Written before showing, so a force-quit mid-prompt still burns the one shot.
-    await AsyncStorage.setItem(HABIT_PROMPT_KEY, "1");
-
-    Alert.alert(
-      "Alarm set",
-      "Add a habit to track each morning. Every one you complete raises your positivity score.",
-      [
-        { text: "Not now", style: "cancel", onPress: () => router.back() },
-        // Pushed, not replaced: backing out of habit-add returns you to the
-        // alarm you just made, then to the list.
-        { text: "Track a habit", onPress: () => router.push("/habit-add" as any) },
-      ],
-    );
+    router.back();
   };
 
   const confirmDelete = () => {
@@ -269,10 +246,10 @@ export default function AlarmConfigScreen() {
           />
         </Section>
 
+        {/* Delete is a plain red word under the list: no box, no extra
+            rules, so the sheet ends where the settings end. */}
         {!isNew && (
-          <Section>
-            <Row title="Delete Alarm" destructive accessory="none" onPress={confirmDelete} style={styles.centerRow} />
-          </Section>
+          <Button title="Delete Alarm" tone="destructive" onPress={confirmDelete} style={styles.delete} />
         )}
       </ScrollView>
     </Screen>
@@ -334,7 +311,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  centerRow: {
-    justifyContent: "center",
+  delete: {
+    marginTop: SP.xl,
+    marginHorizontal: SP.screen,
   },
 });

@@ -28,8 +28,8 @@ const STEPS = [
   },
   {
     kicker: "THE UPGRADE",
-    headline: "Wake to scripture, wisdom, and pure nature.",
-    body: "The Bible read aloud, Stoic classics, binaural frequencies, and real field-recorded naturescapes.",
+    headline: "Wake to scripture, read aloud by real people.",
+    body: "The Lord's Prayer, the Psalms and timeless poems, eased in over a soft dawn chorus.",
   },
 ];
 
@@ -92,9 +92,13 @@ export default function IntroScreen() {
   }, [sessions]);
 
   const last = step === STEPS.length - 1;
+  // The last step hands straight to the new alarm sheet, so the first
+  // thing anyone does in Que is the one thing it is for.
   const next = () => {
-    if (last) router.replace("/alarms");
-    else setStep((s) => s + 1);
+    if (last) {
+      router.replace("/alarms");
+      setTimeout(() => router.push("/alarm-config" as any), 350);
+    } else setStep((s) => s + 1);
   };
 
   return (
@@ -125,9 +129,9 @@ export default function IntroScreen() {
         </View>
 
         <Button
-          title={last ? "Start your mornings" : "Next"}
+          title={last ? "Set my first alarm" : "Next"}
           onPress={next}
-          accessibilityLabel={last ? "Start using Morning Que" : "Next"}
+          accessibilityLabel={last ? "Set my first alarm" : "Next"}
         />
         {!last && (
           <Button

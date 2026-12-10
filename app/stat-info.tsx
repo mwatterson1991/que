@@ -3,7 +3,6 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Txt, Button } from "@/components/ui";
 import { C, SP } from "@/lib/tokens";
-import { PTS_PER_HABIT } from "@/lib/positivity";
 
 /**
  * stat-info.tsx — what a Progress tile means.
@@ -14,42 +13,33 @@ import { PTS_PER_HABIT } from "@/lib/positivity";
  * how it grows, and one thing worth doing about it.
  */
 
-type StatKind = "gratitude" | "habits" | "streak";
-
-const PTS_HABIT_WORD: Record<number, string> = { 1: "one", 2: "two", 3: "three", 4: "four", 5: "five" };
-const habitPts = PTS_HABIT_WORD[PTS_PER_HABIT] ?? String(PTS_PER_HABIT);
+type StatKind = "gratitude" | "mornings" | "streak";
 
 const COPY: Record<StatKind, { title: string; unit: (n: number) => string; body: string[]; tip: string }> = {
+  streak: {
+    title: "Day streak",
+    unit: (n) => (n === 1 ? "day" : "days"),
+    body: [
+      "Days in a row you showed up. Waking to a reading, ticking a habit or writing a gratitude line all count.",
+      "Today only counts once it has something in it, so an empty morning so far never breaks it.",
+    ],
+    tip: "Set tomorrow's alarm tonight, so the morning is already decided.",
+  },
+  mornings: {
+    title: "Mornings",
+    unit: (n) => (n === 1 ? "morning" : "mornings"),
+    body: ["Every day you have shown up since your first, in a row or not."],
+    tip: "They add up faster than you think.",
+  },
   gratitude: {
     title: "Gratitude",
     unit: (n) => (n === 1 ? "line" : "lines"),
-    body: [
-      "Every line you have written in the Gratitude tab, since your first morning.",
-      "Each line earns a point, and the seventh line of the day earns a bonus. Every line counts toward your streak.",
-    ],
+    body: ["Every line you have written in the Gratitude tab, since your first morning."],
     tip: "One true line a morning beats five rushed ones.",
-  },
-  habits: {
-    title: "Habits",
-    unit: (n) => (n === 1 ? "habit" : "habits"),
-    body: [
-      "How many habits you are tracking right now.",
-      `Each completion earns ${habitPts} points. Finishing all of them in a day is what moves your streak.`,
-    ],
-    tip: "Three to five habits is the sweet spot. Enough to shape a morning, few enough to finish.",
-  },
-  streak: {
-    title: "Streak",
-    unit: (n) => (n === 1 ? "day" : "days"),
-    body: [
-      "How many days in a row you have shown up. A habit, a gratitude line, or a finished session all count.",
-      "Miss a day and it goes back to zero. The alarm exists to protect it.",
-    ],
-    tip: "Set the alarm the night before, so the morning is already decided.",
   },
 };
 
-const isStatKind = (k: unknown): k is StatKind => k === "gratitude" || k === "habits" || k === "streak";
+const isStatKind = (k: unknown): k is StatKind => k === "gratitude" || k === "mornings" || k === "streak";
 
 export default function StatInfoScreen() {
   const router = useRouter();
