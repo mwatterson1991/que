@@ -90,7 +90,9 @@ function walkDaily(
       missRun = 0;
     } else if (started && !isToday) {
       // Today isn't over — no penalty until the day actually passes.
-      if (missRun < MAX_CONSECUTIVE_MISSES) running += MISS_PENALTY;
+      // The line can dip, but never below zero: a negative score on a
+      // phone you just picked up reads as a telling-off, not a nudge.
+      if (missRun < MAX_CONSECUTIVE_MISSES) running = Math.max(0, running + MISS_PENALTY);
       missRun++;
     }
     points.push(running);
@@ -127,7 +129,9 @@ export function buildPositivitySeries(
 
 export type TickerRange = "1D" | "1W" | "1M" | "3M" | "1Y";
 
-export const TICKER_RANGES: TickerRange[] = ["1D", "1W", "1M", "3M", "1Y"];
+// Three ranges, week first. The intraday view was a flat line most of
+// the day and the five-way switch was more than anyone needed.
+export const TICKER_RANGES: TickerRange[] = ["1W", "1M", "1Y"];
 
 /** How far back each range looks, in days. */
 const RANGE_BACK: Record<TickerRange, number> = {
@@ -179,10 +183,10 @@ export interface TickerSeries {
 
 const PERIOD_LABEL: Record<TickerRange, string> = {
   "1D": "today",
-  "1W": "past week",
-  "1M": "past month",
+  "1W": "this week",
+  "1M": "this month",
   "3M": "past 3 months",
-  "1Y": "past year",
+  "1Y": "this year",
 };
 
 /** Local hour-of-day (0–24, fractional) for an ISO timestamp. */
@@ -368,4 +372,40 @@ export function buildTickerSeries(
     endLabel: "Now",
     periodLabel: PERIOD_LABEL[range],
   };
+}
+
+// ─── Showing up ──────────────────────────────────────────
+// A "morning" is any day with something in it: a reading finished after
+// the alarm, a habit ticked, or a gratitude line written. The streak and
+// the Mornings count on Progress both come from this one set, so they
+// always agree with each other and with the Gratitude count.
+
+export function activeDays(
+  gratitude: GratitudeRowLike[],
+  habitLogs: HabitLogRowLike[],
+  sessions: SessionRowLike[] = [],
+): Set<string> {
+  const days = new Set<string>();
+  for (const g of gratitude) if (g.entry_date) days.add(g.entry_date);
+  for (const l of habitLogs) if (l.log_date) days.add(l.log_date);
+  for (const s of sessions) {
+    const d = localDayOf(s.completed_at);
+    if (d) days.add(d);
+  }
+  return days;
+}
+
+/**
+ * Days in a row with something in them, counting back from today. A day
+ * that hasn't happened yet can't break it: if today is still empty the
+ * count runs back from yesterday.
+ */
+export function currentStreak(days: Set<string>): number {
+  let offset = days.has(localDate(0)) ? 0 : 1;
+  let n = 0;
+  while (days.has(localDate(offset))) {
+    n++;
+    offset++;
+  }
+  return n;
 }

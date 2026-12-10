@@ -479,7 +479,7 @@ export default function PlayerScreen() {
         <Glass glassEffectStyle="clear" style={[styles.dock, !GLASS_AVAILABLE && GLASS_FALLBACK]}>
           <View style={styles.titleRow}>
             <View style={{ flex: 1 }}>
-              <Txt kind="title3" numberOfLines={1}>{title}</Txt>
+              <Txt kind="title3" numberOfLines={2}>{title}</Txt>
               {/* The subtitle is the way into the description; a bedtime
                   recording wears its moon here too. */}
               <Pressable
@@ -496,15 +496,6 @@ export default function PlayerScreen() {
                 <Icon name="info" size={14} color={C.labelSecondary} />
               </Pressable>
             </View>
-            {!completed && (
-              <Button
-                title={isPickMode ? "Use" : "Set as Alarm"}
-                tone="gray"
-                icon="bell"
-                style={styles.alarmBtn}
-                onPress={handleSetAsAlarm}
-              />
-            )}
           </View>
 
           {/* Progress — a thin channel, white fill, plain thumb */}
@@ -549,6 +540,18 @@ export default function PlayerScreen() {
           </View>
 
           <VolumeBar />
+
+          {/* Its own full-width row under the controls, so a long title
+              never has to share a line with it. */}
+          {!completed && !isAlarmMode && (
+            <Button
+              title={isPickMode ? "Use this sound" : "Set as Alarm"}
+              tone="gray"
+              icon="bell"
+              style={styles.alarmBtn}
+              onPress={handleSetAsAlarm}
+            />
+          )}
 
           {completed && (
             <View style={styles.completedRow}>
@@ -621,11 +624,8 @@ const styles = StyleSheet.create({
   subtitle: {
     flexShrink: 1,
   },
-  // Compact: sits in the dock's corner, not across it.
   alarmBtn: {
-    alignSelf: "auto",
-    minHeight: 40,
-    paddingHorizontal: SP.md,
+    marginTop: SP.lg,
   },
 
   // Progress

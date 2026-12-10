@@ -67,11 +67,14 @@ async function writeGuestAlarms(list: Alarm[]): Promise<void> {
 }
 
 export function useAlarms() {
-  const { user, isGuest } = useAuth();
+  const { user, isGuest, loading: authLoading } = useAuth();
   const [alarms, setAlarms] = useState<Alarm[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetch = useCallback(async () => {
+    // Until auth has settled we can't tell a guest from nobody, so stay
+    // in the loading state rather than flashing an empty list.
+    if (authLoading) return;
     if (isGuest) {
       const list = await readGuestAlarms();
       list.sort((a, b) => a.next_fire_at.localeCompare(b.next_fire_at));
@@ -87,7 +90,7 @@ export function useAlarms() {
       .order("next_fire_at", { ascending: true });
     setAlarms(data ?? []);
     setLoading(false);
-  }, [user, isGuest]);
+  }, [user, isGuest, authLoading]);
 
   useEffect(() => { fetch(); }, [fetch]);
 
@@ -259,11 +262,30 @@ export function useCategories() {
 }
 
 // ─── Activity ────────────────────────────────────────────
+// Guests keep their finished sessions on the phone, so waking up still
+// counts toward points and the streak without an account.
+const GUEST_ACTIVITY_KEY = "guest_activity_v1";
+const GUEST_ACTIVITY_MAX = 500;
+
+async function readGuestActivity(): Promise<Activity[]> {
+  try {
+    const raw = await AsyncStorage.getItem(GUEST_ACTIVITY_KEY);
+    const list = raw ? (JSON.parse(raw) as Activity[]) : [];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
 export function useActivity() {
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const [activity, setActivity] = useState<Activity[]>([]);
 
   const fetch = useCallback(async () => {
+    if (isGuest) {
+      setActivity(await readGuestActivity());
+      return;
+    }
     if (!user) return;
     const { data } = await supabase
       .from("activity")
@@ -272,11 +294,26 @@ export function useActivity() {
       .order("completed_at", { ascending: false })
       .limit(20);
     setActivity(data ?? []);
-  }, [user]);
+  }, [user, isGuest]);
 
   useEffect(() => { fetch(); }, [fetch]);
 
   const add = async (item: Omit<Database["public"]["Tables"]["activity"]["Insert"], "user_id">) => {
+    if (isGuest) {
+      const row: Activity = {
+        id: `guest-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        user_id: "guest",
+        title: item.title,
+        description: item.description ?? null,
+        category: item.category ?? null,
+        duration_min: item.duration_min ?? null,
+        completed_at: new Date().toISOString(),
+      };
+      const next = [row, ...(await readGuestActivity())].slice(0, GUEST_ACTIVITY_MAX);
+      try { await AsyncStorage.setItem(GUEST_ACTIVITY_KEY, JSON.stringify(next)); } catch {}
+      setActivity(next);
+      return;
+    }
     if (!user) return;
     const { data } = await supabase
       .from("activity")

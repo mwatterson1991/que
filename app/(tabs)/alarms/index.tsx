@@ -10,7 +10,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TAB_BAR_INSET } from "@/lib/nav";
 import { useRouter, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 // The Reanimated Swipeable, not the legacy one: gesture-handler 2.31 ships the
 // old `Swipeable` as deprecated (it drives RN Animated), and this app is
 // already on Reanimated 4, so the reanimated variant is the one that
@@ -18,13 +17,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import Reanimated, {
+  FadeIn,
+  LinearTransition,
   useAnimatedStyle,
   type SharedValue,
 } from "react-native-reanimated";
 import { useAlarms, useSessions } from "@/lib/useSupabase";
 import { rollForward, scheduleAlarm, cancelAlarm, syncAlarms } from "@/lib/alarmScheduler";
 import { artworkFor } from "@/lib/catalog";
-import { Divider, Empty, IconButton, Screen, Toggle, Txt } from "@/components/ui";
+import { Button, Divider, IconButton, Screen, Toggle, Txt } from "@/components/ui";
 import { CompactHeader, LargeTitle, useCollapsingHeader } from "@/components/CollapsingHeader";
 import { feel } from "@/lib/feel";
 import { C, R, SP, TYPE } from "@/lib/tokens";
@@ -34,21 +35,21 @@ type Alarm = Database["public"]["Tables"]["alarms"]["Row"];
 type Session = Database["public"]["Tables"]["sessions"]["Row"];
 type SessionMap = Record<string, Session>;
 
-// ─── Starter alarms (unchanged behavior) ───────────────────
-const PRESETS_SEEDED_KEY = "presets_seeded_v1";
-
-const PRESETS: Array<{ label: string; hour: number; minute: number; sessionTitle: string }> = [
-  { label: "Calm & Centered Start", hour: 6, minute: 0, sessionTitle: "Calm & Centered Start" },
-  { label: "High Performer Daily Activation", hour: 6, minute: 30, sessionTitle: "High Performer Daily Activation" },
-  { label: "General Morning Mindset", hour: 7, minute: 0, sessionTitle: "General Morning Mindset" },
-  { label: "First Light", hour: 7, minute: 30, sessionTitle: "First Light" },
-];
-
-function nextOccurrence(hour: number, minute: number): string {
-  const fire = new Date();
-  fire.setHours(hour, minute, 0, 0);
-  if (fire.getTime() <= Date.now()) fire.setDate(fire.getDate() + 1);
-  return fire.toISOString();
+/**
+ * "Rings in 7 hr 24 min": the one line under the title, the way Clock
+ * tells you when the next alarm goes off. Null when nothing is on.
+ */
+function nextAlarmLine(alarms: Alarm[]): string | null {
+  const on = alarms.filter((a) => a.enabled);
+  if (on.length === 0) return null;
+  const now = Date.now();
+  const soonest = Math.min(...on.map((a) => new Date(rollForward(a)).getTime()));
+  const mins = Math.max(1, Math.round((soonest - now) / 60000));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h === 0) return `Next alarm in ${m} min`;
+  if (m === 0) return `Next alarm in ${h} hr`;
+  return `Next alarm in ${h} hr ${m} min`;
 }
 
 function formatTime(iso: string) {
@@ -210,17 +211,18 @@ function AlarmRow({
 
 // ─── Screen ────────────────────────────────────────────────
 export default function AlarmsScreen() {
-  const { alarms, loading, refresh, add, update, remove } = useAlarms();
+  const { alarms, loading, refresh, update, remove } = useAlarms();
   const { sessions } = useSessions();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { scrollY, onScroll } = useCollapsingHeader();
-  const seedingRef = useRef(false);
   const healedRef = useRef(false);
   const syncedRef = useRef(false);
 
   const sessionMap: SessionMap = {};
   for (const s of sessions) sessionMap[s.id] = s;
+
+  const nextLine = nextAlarmLine(alarms);
 
   const openAlarm = (item: Alarm) => {
     router.push(`/alarm-config?id=${item.id}` as any);
@@ -273,29 +275,6 @@ export default function AlarmsScreen() {
       }
     })();
   }, [loading, alarms, sessions, update]);
-
-  // Seed starter alarms once
-  useEffect(() => {
-    if (loading || alarms.length > 0 || sessions.length === 0 || seedingRef.current) return;
-    seedingRef.current = true;
-    (async () => {
-      const seeded = await AsyncStorage.getItem(PRESETS_SEEDED_KEY);
-      if (seeded) return;
-      await AsyncStorage.setItem(PRESETS_SEEDED_KEY, "1");
-      for (const p of PRESETS) {
-        const session = sessions.find(
-          (s) => s.title.toLowerCase() === p.sessionTitle.toLowerCase(),
-        );
-        await add({
-          label: p.label,
-          mantra_id: session?.id ?? sessions[0].id,
-          next_fire_at: nextOccurrence(p.hour, p.minute),
-          repeat_days: [],
-          enabled: false,
-        });
-      }
-    })();
-  }, [loading, alarms.length, sessions, add]);
 
   // Enabling always schedules at a FUTURE time, because a stale next_fire_at
   // used to be scheduled as-is and silently dropped by the OS guard.
@@ -351,7 +330,15 @@ export default function AlarmsScreen() {
       ) : alarms.length === 0 ? (
         <View style={styles.flex}>
           <LargeTitle title="Alarms" scrollY={scrollY} />
-          <Empty title="No Alarms" body="Tap + to add one." />
+          <Reanimated.View entering={FadeIn.duration(320)} style={styles.empty}>
+            <Txt kind="title2" style={styles.emptyTitle}>
+              Wake up to the Word.
+            </Txt>
+            <Txt kind="body" tone="secondary" style={styles.emptyBody}>
+              Pick a time and a reading. Que plays it softly over birdsong when you wake.
+            </Txt>
+            <Button title="Set an alarm" icon="plus" onPress={() => router.push("/alarm-config" as any)} />
+          </Reanimated.View>
         </View>
       ) : (
         <Reanimated.ScrollView
@@ -364,8 +351,11 @@ export default function AlarmsScreen() {
           showsVerticalScrollIndicator={false}
         >
           <LargeTitle title="Alarms" scrollY={scrollY} />
+          <Txt kind="subheadline" tone="secondary" style={styles.next}>
+            {nextLine ?? "No alarm is on"}
+          </Txt>
           {alarms.map((item, i) => (
-            <View key={item.id}>
+            <Reanimated.View key={item.id} entering={FadeIn.duration(260).delay(i * 40)} layout={LinearTransition.duration(220)}>
               {i > 0 && <Divider inset={0} />}
               <AlarmRow
                 item={item}
@@ -374,7 +364,7 @@ export default function AlarmsScreen() {
                 onOpen={openAlarm}
                 onDelete={confirmDelete}
               />
-            </View>
+            </Reanimated.View>
           ))}
           <Divider inset={0} />
         </Reanimated.ScrollView>
@@ -394,6 +384,22 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+  },
+  next: {
+    paddingHorizontal: SP.screen,
+    marginTop: -SP.xs,
+    marginBottom: SP.md,
+  },
+  empty: {
+    paddingHorizontal: SP.screen,
+    paddingTop: SP.xxl,
+    gap: SP.md,
+  },
+  emptyTitle: {
+    marginBottom: 0,
+  },
+  emptyBody: {
+    marginBottom: SP.lg,
   },
 
   // Rows

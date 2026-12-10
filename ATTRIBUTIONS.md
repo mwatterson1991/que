@@ -17,3 +17,11 @@ require attribution, but sources are documented here for diligence.
 Spoken readings (Bible, Marcus Aurelius, Epictetus) are LibriVox
 recordings by volunteer readers, public domain, streamed from the
 Internet Archive. The app ships no synthetic voices.
+
+## Background bed under the bundled readings
+
+Since build 26 each bundled reading (`words-*.m4a`) opens with about four
+seconds of the Dawn Chorus recording above, which then sits quietly under
+the voice (about 15 dB below it) and swells back for a six second tail
+before fading out. Same public-domain source as the Dawn Chorus row; no
+new recordings were added. The voices are unchanged LibriVox readings.

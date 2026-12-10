@@ -45,6 +45,11 @@ export const SNAP_INTERVAL = CARD_W + RAIL_GAP;
 // screen-width longer than the last card's snap offset.
 export const RAIL_TAIL = Math.max(RAIL_EDGE, SCREEN_W - RAIL_EDGE - CARD_W);
 
+// The browse grid: two cards a row, both whole. Nothing runs off the
+// right edge, so nothing ever reads as cut off.
+export const GRID_W = Math.floor((SCREEN_W - RAIL_EDGE * 2 - RAIL_GAP) / 2);
+export const GRID_H = Math.round(GRID_W * 1.12);
+
 // Search results are one full-width column. A result is a row you scan,
 // not a poster you admire, so it is short.
 export const WIDE_W = SCREEN_W - RAIL_EDGE * 2;

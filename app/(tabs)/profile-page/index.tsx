@@ -1,7 +1,7 @@
-import { useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { TAB_BAR_INSET } from "@/lib/nav";
 import { View, StyleSheet, Share, Pressable } from "react-native";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { Screen, Txt, IconButton } from "@/components/ui";
@@ -9,8 +9,8 @@ import { CompactHeader, LargeTitle, useCollapsingHeader } from "@/components/Col
 import { C, R, SP } from "@/lib/tokens";
 import { feel, PRESS_SCALE, PRESS_SPRING } from "@/lib/feel";
 import { Ticker } from "@/components/Ticker";
-import { TICKER_HISTORY_DAYS } from "@/lib/positivity";
-import { useHabits, useHabitLogs, useProfile, useActivity, useGratitudeEntries } from "@/lib/useSupabase";
+import { TICKER_HISTORY_DAYS, activeDays, currentStreak } from "@/lib/positivity";
+import { useHabitLogs, useActivity, useGratitudeEntries } from "@/lib/useSupabase";
 
 // Native screenshot module — lands with the next dev build; guarded so
 // the current binary shares text until then.
@@ -28,7 +28,7 @@ const BACK_TARGET: Record<string, string> = {
 // label small beneath it. This is the one place a filled tile is allowed.
 // Each one presses down a touch and opens a half sheet that says what the
 // number means.
-type StatKind = "gratitude" | "habits" | "streak";
+type StatKind = "gratitude" | "mornings" | "streak";
 
 function Tile({ kind, value, label }: { kind: StatKind; value: number; label: string }) {
   const router = useRouter();
@@ -62,36 +62,6 @@ function Tile({ kind, value, label }: { kind: StatKind; value: number; label: st
   );
 }
 
-// ─── The score ───────────────────────────────────────────
-// The page leads with a stock ticker on yourself: current value, signed
-// change, 1D/1W/1M/3M/1Y. It pulls one generous window of history and
-// slices every range out of it client-side, so switching range is
-// instant and every range agrees on where today sits.
-function ScoreTicker({
-  chartRef,
-  lifetimeScore,
-  onInfo,
-}: {
-  chartRef: any;
-  lifetimeScore: number;
-  onInfo: () => void;
-}) {
-  const { entries } = useGratitudeEntries();
-  const { logs } = useHabitLogs(TICKER_HISTORY_DAYS);
-  const { activity } = useActivity();
-
-  return (
-    <Ticker
-      gratitude={entries}
-      habitLogs={logs}
-      sessions={activity}
-      lifetimeScore={lifetimeScore}
-      chartRef={chartRef}
-      onInfo={onInfo}
-    />
-  );
-}
-
 // ─── Screen ──────────────────────────────────────────────
 export default function ProfileScreen() {
   const router = useRouter();
@@ -99,9 +69,23 @@ export default function ProfileScreen() {
   const chartRef = useRef(null);
   const insets = useSafeAreaInsets();
   const { scrollY, onScroll } = useCollapsingHeader();
-  const { profile } = useProfile();
-  const { habits } = useHabits();
-  const { entries } = useGratitudeEntries();
+  // One set of rows feeds the chart AND the tiles, so the numbers on
+  // this page can never disagree with each other.
+  const { entries, refresh: refreshGratitude } = useGratitudeEntries();
+  const { logs, refresh: refreshLogs } = useHabitLogs(TICKER_HISTORY_DAYS);
+  const { activity, refresh: refreshActivity } = useActivity();
+
+  // Back on this tab after ticking a habit or finishing a reading: re-read.
+  useFocusEffect(
+    useCallback(() => {
+      refreshGratitude?.();
+      refreshLogs?.();
+      refreshActivity?.();
+    }, [refreshGratitude, refreshLogs, refreshActivity]),
+  );
+
+  const days = useMemo(() => activeDays(entries, logs, activity), [entries, logs, activity]);
+  const streak = currentStreak(days);
 
   // Share your graph like a stock ticker on yourself. With the view-shot
   // module (next build) this attaches the actual chart as an image; until
@@ -162,12 +146,19 @@ export default function ProfileScreen() {
         contentContainerStyle={[styles.scroll, { paddingBottom: TAB_BAR_INSET + insets.bottom }]}
       >
         <LargeTitle title="Progress" scrollY={scrollY} />
-        <ScoreTicker chartRef={chartRef} lifetimeScore={profile?.score ?? 0} onInfo={openInfo} />
+        <Ticker
+          gratitude={entries}
+          habitLogs={logs}
+          sessions={activity}
+          lifetimeScore={0}
+          chartRef={chartRef}
+          onInfo={openInfo}
+        />
 
         <View style={styles.tiles}>
+          <Tile kind="streak" value={streak} label="Day streak" />
+          <Tile kind="mornings" value={days.size} label="Mornings" />
           <Tile kind="gratitude" value={entries.length} label="Gratitude" />
-          <Tile kind="habits" value={habits.length} label="Habits" />
-          <Tile kind="streak" value={profile?.day_streak ?? 0} label="Streak" />
         </View>
       </Animated.ScrollView>
     </Screen>

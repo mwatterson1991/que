@@ -346,21 +346,12 @@ export default function HabitTrackScreen() {
         ListFooterComponent={
           habits.length > 0 ? (
             <View style={styles.footer}>
-              {/* The score is information; the graph is an action. They used
-                  to share one green link, so they read as the same thing.
-                  Once the day is done the hero above carries both. */}
-              {!allDone && points > 0 && (
-                <Txt kind="headline" style={styles.points}>
-                  +{points} points today
-                </Txt>
-              )}
+              {/* Points earned today, in plain words. The graph lives on
+                  the Progress tab; no button for it here. */}
               {!allDone && (
-                <Button
-                  tone="gray"
-                  title="See your graph"
-                  onPress={seeGraph}
-                  accessibilityLabel="See your graph"
-                />
+                <Txt kind="subheadline" tone="secondary" style={styles.points}>
+                  {points > 0 ? `+${points} points today` : "Tap a circle when it's done."}
+                </Txt>
               )}
             </View>
           ) : null
@@ -435,7 +426,6 @@ const styles = StyleSheet.create({
   points: {
     textAlign: "center",
     marginTop: SP.lg,
-    color: C.switchOn,
   },
 
   // Swipe-to-delete
