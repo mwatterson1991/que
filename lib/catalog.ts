@@ -1,3 +1,4 @@
+import { Image } from "react-native";
 import type { Database } from "./database.types";
 
 type Session = Database["public"]["Tables"]["sessions"]["Row"];
@@ -15,7 +16,25 @@ type Session = Database["public"]["Tables"]["sessions"]["Row"];
 const pex = (id: number) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1200`;
 
+// The readings carry their own painted covers (assets/covers), one set:
+// cobalt sky, navy, peach dawn, each showing the scene of the reading.
+const cover = (mod: number) => Image.resolveAssetSource(mod).uri;
+
+const COVERS: Record<string, string> = {
+  "local-lords-prayer": cover(require("../assets/covers/lords-prayer.jpg")),
+  "local-beatitudes": cover(require("../assets/covers/beatitudes.jpg")),
+  "local-psalm-23": cover(require("../assets/covers/psalm-23.jpg")),
+  "local-psalm-121": cover(require("../assets/covers/psalm-121.jpg")),
+  "local-new-morning": cover(require("../assets/covers/new-morning.jpg")),
+  "local-lilies": cover(require("../assets/covers/lilies.jpg")),
+  "local-invictus": cover(require("../assets/covers/invictus.jpg")),
+  "local-if": cover(require("../assets/covers/if.jpg")),
+  "local-psalm-of-life": cover(require("../assets/covers/psalm-of-life.jpg")),
+};
+
 const ARTWORK_BY_ID: Record<string, string> = {
+  ...COVERS,
+
   // Naturescapes carry a picture of their PLACE, so sound and picture
   // are one idea.
   "local-crickets": pex(18275759), // Milky Way over tropical foliage, night
@@ -65,7 +84,7 @@ const ARTWORK_BY_TITLE: Record<string, string> = {
 // Channel cards: the cover of each shelf.
 const ARTWORK_BY_CATEGORY: Record<string, string> = {
   Naturescapes: pex(18386434), // a band of mist over a lake
-  "Positive Words": pex(33473773), // two candles on dark sand
+  "Positive Words": COVERS["local-psalm-23"],
   Stoicism: pex(19085077), // a marble figure in a spotlight, dark room
   Frequencies: pex(187637), // dark seascape through silhouetted leaves
   Hypnotherapy: pex(13491656), // dark foggy forest
@@ -348,7 +367,6 @@ const pexVideo = (id: number) => `https://www.pexels.com/download/video/${id}/`;
 
 const VIDEO_BY_CHANNEL: Record<string, VideoSource> = {
   Naturescapes: pexVideo(38594546), // Earth from orbit, Adis Resic
-  "Positive Words": pexVideo(28052212), // sun through a grassy field, Alazkan
   Stoicism: pexVideo(13096730), // pages of a book turning, beytlik
   Hypnotherapy: pexVideo(8795406), // a couple meditating, Anastasia Shuraeva
   Horoscope: pexVideo(8095903), // the full moon, Abhijit Rout
