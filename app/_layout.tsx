@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, AppState, LogBox } from "react-native";
+import { AppState, LogBox } from "react-native";
 
 // view-shot's native half ships with the next dev build; hide its
 // missing-module warning until then.
@@ -35,11 +35,12 @@ Notifications.setNotificationHandler({
   handleNotification: async (notification) => {
     const isAlarm = notification.request.content.data?.type === "alarm";
     return {
-      // Show a banner even when the app is open, so the user sees the alarm
-      shouldShowAlert: true,
-      shouldShowBanner: true,
+      // With the app open an alarm opens the player, which plays the
+      // reading itself, so the notification stays quiet.
+      shouldShowAlert: !isAlarm,
+      shouldShowBanner: !isAlarm,
       shouldShowList: true,
-      shouldPlaySound: isAlarm,
+      shouldPlaySound: false,
       shouldSetBadge: false,
     };
   },
@@ -58,25 +59,18 @@ function NotificationGate() {
     ensureAndroidChannel();
     loadVolume();
 
-    // Foreground notification received — show an in-app alert for alarms
+    // An alarm while the app is open: go straight to the session, which
+    // plays the whole reading, instead of asking for a tap.
     receivedListener.current = Notifications.addNotificationReceivedListener(
-      (notification) => {
+      async (notification) => {
         const data = notification.request.content.data;
         if (data?.type !== "alarm") return;
         const sessionId = data?.sessionId as string | undefined;
-        Alert.alert(
-          notification.request.content.title ?? "Alarm",
-          notification.request.content.body ?? "",
-          [
-            { text: "Dismiss", style: "cancel" },
-            {
-              text: "Start Session",
-              onPress: () => {
-                if (sessionId) router.push(`/player?id=${sessionId}&alarm=1` as any);
-              },
-            },
-          ]
-        );
+        const alarmId = data?.alarmId as string | undefined;
+        if (!sessionId) return;
+        if (alarmId) cancelBackupNotifications(alarmId);
+        if (alarmId && !(await markLaunched(alarmId))) return;
+        router.push(`/player?id=${sessionId}&alarm=1` as any);
       }
     );
 
@@ -101,8 +95,8 @@ function NotificationGate() {
     // straight to that alarm's session and silence the backup chimes.
     // Runs on launch and on every return to the foreground; each alarm
     // opens at most once a day.
-    const openDueAlarm = async () => {
-      const due = await consumeDueAlarm();
+    const openDueAlarm = async (earlyMs?: number) => {
+      const due = await consumeDueAlarm(new Date(), earlyMs);
       if (!due) return;
       cancelBackupNotifications(due.alarmId);
       setTimeout(() => router.push(`/player?id=${due.sessionId}&alarm=1` as any), 300);
@@ -111,11 +105,17 @@ function NotificationGate() {
     const appState = AppState.addEventListener("change", (state) => {
       if (state === "active") openDueAlarm();
     });
+    // A native alarm sends the app no event, so while the app is open,
+    // look each few seconds for one that has just come due.
+    const tick = setInterval(() => {
+      if (AppState.currentState === "active") openDueAlarm(0);
+    }, 5_000);
 
     return () => {
       receivedListener.current?.remove();
       responseListener.current?.remove();
       appState.remove();
+      clearInterval(tick);
     };
   }, []);
 

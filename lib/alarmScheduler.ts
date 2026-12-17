@@ -8,11 +8,17 @@
  *    switch and every Focus, offers Stop and Snooze, and repeats daily on
  *    its own. The module is a silent no-op below iOS 26 and on Android.
  *
- * 2. Everywhere, as the backup: local notifications. One notification is
- *    one short ding, so it is a burst of five, a minute apart, each with
- *    the app's own 28-second chime and Time Sensitive priority. The first
- *    fires at the alarm time; when the native alarm works and the app is
- *    opened, the rest are cancelled (see lib/alarmLaunch.ts).
+ * 2. Everywhere: local notifications with Time Sensitive priority.
+ *
+ * Both ring with the chosen recording, not a generic chime. iOS plays only
+ * a bundled clip under 30 seconds per alarm or notification, so each
+ * reading is cut into clips (lib/alarmSounds.ts). The alarm plays the
+ * first; notifications play the rest, each timed to start as the one
+ * before ends, so the reading carries on with the phone locked. Then a
+ * couple of birdsong reminders follow, a minute apart. With a native alarm
+ * armed, no notification fires at the alarm time itself, so the two never
+ * play over each other. Opening the app stops the ringing, cancels what
+ * is left and plays the whole reading (see lib/alarmLaunch.ts).
  *
  * Every schedule writes a report (what was tried, what succeeded, the
  * error text if not) that the Alarm Diagnostics screen shows, so a failed
@@ -24,6 +30,7 @@ import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { C } from "@/lib/tokens";
 import { rememberScheduled, forgetScheduled } from "./alarmLaunch";
+import { alarmClips, DAWN_CLIP } from "./alarmSounds";
 
 // ─── AlarmKit (optional at runtime) ──────────────────────
 type AlarmKitModule = typeof import("react-native-ios-alarmkit");
@@ -40,10 +47,14 @@ try {
 
 const WEEKDAYS: Weekday[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
-/** The bundled 28-second chime (see app.json → expo-notifications.sounds). */
+/** The bundled 28-second chime, kept for the Android channel. */
 const CHIME = "alarm-chime.wav";
-/** Backup notifications per alarm, one minute apart. */
-const BURST = 5;
+/** Most notifications one alarm can leave queued (ids are #0 to #BURST-1). */
+const BURST = 8;
+/** Birdsong reminders after the reading, one minute apart. */
+const REMINDERS = 2;
+/** Breath between one clip ending and the next starting. */
+const GAP_SEC = 1;
 /** Snooze length for native alarms, in seconds. */
 const SNOOZE_SEC = 9 * 60;
 const REPORT_KEY = "alarm_schedule_report_v1";
@@ -165,6 +176,7 @@ export async function scheduleAlarm(alarm: SchedulableAlarm): Promise<string | n
   const minute = fireDate.getMinutes();
   const days = alarm.repeat_days?.length ? alarm.repeat_days : [0, 1, 2, 3, 4, 5, 6];
   const title = alarm.label || "Morning Que";
+  const clips = alarmClips(alarm.mantra_id);
   const report: ScheduleReport = {
     at: new Date().toISOString(),
     alarmId: alarm.id,
@@ -198,7 +210,7 @@ export async function scheduleAlarm(alarm: SchedulableAlarm): Promise<string | n
             paused: { title: "Paused", resumeButton: button("Resume", "play.circle") },
           },
           tintColor: C.accent,
-          soundName: CHIME,
+          soundName: clips[0][0],
           metadata: { sessionId: alarm.mantra_id, alarmId: alarm.id },
         });
         report.native = "armed";
@@ -225,20 +237,41 @@ export async function scheduleAlarm(alarm: SchedulableAlarm): Promise<string | n
     }
     notifAllowed = status === "granted";
   } catch {}
+  // The notification plan: the reading's clips back to back from the
+  // alarm time, then birdsong reminders. With a native alarm ringing the
+  // first clip, the notifications start with the second.
+  const nativeArmed = report.native === "armed";
+  const plan: { at: number; sound: string; body: string }[] = [];
+  let t = fireDate.getTime();
+  clips.forEach(([file, sec], i) => {
+    if (!(nativeArmed && i === 0)) {
+      plan.push({
+        at: t,
+        sound: file,
+        body: i === 0 ? "Good morning. Tap to keep listening." : "Still reading. Tap to keep listening.",
+      });
+    }
+    t += (sec + GAP_SEC) * 1000;
+  });
+  for (let r = 0; r < REMINDERS; r++) {
+    t += (r === 0 ? 30 : 60) * 1000;
+    plan.push({ at: t, sound: DAWN_CLIP[0], body: "Your morning is waiting. Tap to open Morning Que." });
+  }
   try {
-    for (let k = 0; k < BURST; k++) {
+    for (let k = 0; k < Math.min(plan.length, BURST); k++) {
+      const step = plan[k];
       await Notifications.scheduleNotificationAsync({
         identifier: burstId(alarm.id, k),
         content: {
           title,
-          body: k === 0 ? "Good morning. Tap to start your session." : "Still time. Tap to start your session.",
-          sound: CHIME,
+          body: step.body,
+          sound: Platform.OS === "ios" ? step.sound : CHIME,
           data: { alarmId: alarm.id, sessionId: alarm.mantra_id, type: "alarm" },
           ...(Platform.OS === "ios" && { interruptionLevel: "timeSensitive" as const }),
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: new Date(fireDate.getTime() + k * 60_000),
+          date: new Date(step.at),
         },
       });
       armed++;
@@ -258,11 +291,27 @@ export async function scheduleAlarm(alarm: SchedulableAlarm): Promise<string | n
 
 const burstId = (id: string, k: number) => (k === 0 ? id : `${id}#${k}`);
 
-/** Once the app has opened after an alarm, the remaining backup chimes are noise. */
+/**
+ * Once the app has opened after an alarm, the rest is played in the app:
+ * stop the native alarm if it is still ringing and drop the queued clips.
+ * The native alarm stays scheduled for its next day.
+ */
 export async function cancelBackupNotifications(alarmId: string): Promise<void> {
-  for (let k = 1; k < BURST; k++) {
+  if (Kit && hasNativeAlarms()) {
+    try { await Kit.AlarmKit.stop(toUuid(alarmId)); } catch {}
+  }
+  for (let k = 0; k < BURST; k++) {
     try { await Notifications.cancelScheduledNotificationAsync(burstId(alarmId, k)); } catch {}
   }
+  // Clear the clips already shown on the lock screen too.
+  try {
+    const shown = await Notifications.getPresentedNotificationsAsync();
+    await Promise.all(
+      shown
+        .filter((n) => n.request.content.data?.alarmId === alarmId)
+        .map((n) => Notifications.dismissNotificationAsync(n.request.identifier).catch(() => {})),
+    );
+  } catch {}
 }
 
 // ─── Cancel one alarm ─────────────────────────────────────
