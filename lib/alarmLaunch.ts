@@ -80,6 +80,7 @@ export async function markLaunched(id: string, now = new Date()): Promise<boolea
  */
 export async function consumeDueAlarm(
   now = new Date(),
+  earlyMs = WINDOW_AFTER_MS,
 ): Promise<{ alarmId: string; sessionId: string } | null> {
   const book = await read();
   const today = localDate(now);
@@ -88,7 +89,7 @@ export async function consumeDueAlarm(
     const due = new Date(now);
     due.setHours(entry.hour, entry.minute, 0, 0);
     const delta = now.getTime() - due.getTime();
-    if (delta >= -WINDOW_AFTER_MS && delta <= WINDOW_BEFORE_MS) {
+    if (delta >= -earlyMs && delta <= WINDOW_BEFORE_MS) {
       entry.launchedOn = today;
       await write(book);
       return { alarmId: entry.id, sessionId: entry.sessionId };

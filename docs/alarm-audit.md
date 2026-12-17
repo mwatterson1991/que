@@ -193,3 +193,40 @@ silent switch, gone in a second. That is not an alarm.
   entitlement remains the only fix there.
 - Android reliability on some manufacturers (battery optimisation) is
   untested.
+
+## Update 2026-12-17: the alarm plays the chosen reading
+
+Since September every alarm rang with the same 28 second chime; the chosen
+recording only played once the app was opened. Now the phone plays the
+recording itself.
+
+### What iOS allows
+- An alarm (AlarmKit) or a notification can only play a sound file bundled
+  in the app, under 30 seconds, once. No streaming, no app code at ring time.
+- So each reading is cut into clips of up to 29.5 s (`assets/alarm/*.caf`,
+  IMA4, mono 44.1 kHz), split on pauses between verses. Each clip has the
+  warm mix: soft birds for 4 s, then the voice with birds under it.
+- The native alarm rings clip 1. Notifications ring clips 2, 3, ... each
+  timed to start as the previous one ends, so the whole reading plays on
+  the lock screen. Then two birdsong reminders. With a native alarm armed,
+  no notification fires at the alarm time itself (no double audio).
+- Nature and frequency recordings have one 29 s clip each (birds first, then
+  the sound rising under them). Streamed recordings ring dawn birdsong
+  (`alarm-dawn.caf`).
+- The map from recording to clips is `lib/alarmSounds.ts`. Every clip must
+  also be listed in app.json under expo-notifications `sounds`.
+- AlarmKit sound names include the extension (`.caf`); without it some iOS
+  26 builds fall back to the default tone.
+- Opening the app (tap, unlock, or already open) stops the native alarm,
+  cancels and clears the queued clips, and plays the whole reading in the
+  player.
+- Known limit: pressing Stop on the lock screen without opening the app does
+  not cancel the remaining clips (AlarmKit runs no app code on Stop). They
+  finish the reading, then two birdsong reminders.
+
+### Rebuilding the clips
+`assets/alarm` and `assets/audio/words-*.m4a` are built from the original
+LibriVox cuts (commit 2cbda5b) and `ambient-dawn-birds.m4a` with ffmpeg:
+voice EQ (low warmth +2.5 dB at 180 Hz, softer highs), light compression, a
+short room, voice at -16 LUFS, birds at -25 LUFS alone and -28 LUFS under the
+voice.
