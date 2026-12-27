@@ -230,3 +230,11 @@ LibriVox cuts (commit 2cbda5b) and `ambient-dawn-birds.m4a` with ffmpeg:
 voice EQ (low warmth +2.5 dB at 180 Hz, softer highs), light compression, a
 short room, voice at -16 LUFS, birds at -25 LUFS alone and -28 LUFS under the
 voice.
+
+## Update 2026-12-27: Stop ends the whole reading (draft, untested on device)
+
+- Gap: the library schedules AlarmKit alarms with `stopIntent: nil`, so the lock screen's Stop silenced only the first clip; the remaining clips still arrived as notifications.
+- AlarmKit's `AlarmConfiguration` takes `stopIntent: (any LiveActivityIntent)?`. A LiveActivityIntent's `perform()` runs in the app's process without opening it.
+- `scripts/patch-alarmkit.js` (postinstall) adds `QueStopIntent` to the library: it stops the alarm, removes Que alarm notifications due in the next 15 minutes, and clears the ones already shown.
+- Test on device: set an alarm with a long reading (Psalm of Life), let it ring, press Stop on the lock screen, confirm no further clips arrive and tomorrow's alarm is still set.
+- Fallback if it fails: ring only the first clip, then one "tap to keep listening" notification.
